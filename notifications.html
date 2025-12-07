@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>就活ノート - 通知センター</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#ffffff">
+  <style>
+    :root{
+      --main:#0078d7;
+      --bg:#f4f5f7;
+      --card:#ffffff;
+      --text-main:#222;
+      --text-sub:#666;
+      --border:#e0e0e0;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family:"游ゴシック体","YuGothic",sans-serif;
+      background:var(--bg);
+      color:var(--text-main);
+    }
+    .app{
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      padding-bottom:60px;
+    }
+    header{
+      height:52px;
+      background:#fff;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 12px;
+    }
+    .header-left{
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .back-link{
+      font-size:20px;
+      text-decoration:none;
+      color:var(--text-main);
+      padding:4px 6px;
+      border-radius:6px;
+    }
+    .back-link:hover{
+      background:#f0f0f0;
+    }
+    .title-main{
+      font-size:16px;
+      font-weight:600;
+    }
+    .title-sub{
+      font-size:11px;
+      color:var(--text-sub);
+    }
+    .header-right{
+      font-size:11px;
+      color:#777;
+    }
+
+    main{
+      flex:1;
+      max-width:960px;
+      margin:0 auto;
+      padding:10px 12px 70px;
+    }
+
+    .section-title{
+      font-size:14px;
+      font-weight:600;
+      margin:6px 2px 4px;
+    }
+    .section-sub{
+      font-size:11px;
+      color:var(--text-sub);
+      margin:0 2px 8px;
+    }
+
+    .card{
+      background:var(--card);
+      border-radius:12px;
+      border:1px solid #e3e3e3;
+      box-shadow:0 1px 4px rgba(0,0,0,0.06);
+      padding:10px;
+      font-size:12px;
+      margin-bottom:10px;
+    }
+
+    .notify-item{
+      border-bottom:1px solid #f0f0f0;
+      padding:4px 0;
+    }
+    .notify-title{
+      font-size:12px;
+      font-weight:600;
+    }
+    .notify-meta{
+      font-size:11px;
+      color:var(--text-sub);
+    }
+    .notify-empty{
+      font-size:12px;
+      color:var(--text-sub);
+    }
+
+    .bottom-nav{
+      position:fixed;
+      left:0;
+      right:0;
+      bottom:0;
+      height:56px;
+      background:#ffffff;
+      border-top:1px solid #dcdcdc;
+      display:flex;
+      justify-content:space-around;
+      align-items:center;
+      font-size:11px;
+      z-index:15;
+    }
+    .tab-item{
+      flex:1;
+      text-align:center;
+      text-decoration:none;
+      color:#888;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:2px;
+    }
+    .tab-icon{
+      font-size:20px;
+      line-height:1;
+    }
+    .tab-item.active{
+      color:var(--main);
+      font-weight:600;
+    }
+    .tab-item.active .tab-icon{
+      transform:translateY(-1px);
+    }
+
+    @media(min-width:900px){
+      .app{
+        max-width:960px;
+        margin:0 auto;
+        border-left:1px solid #ddd;
+        border-right:1px solid #ddd;
+      }
+      .bottom-nav{
+        max-width:960px;
+        margin:0 auto;
+        left:50%;
+        transform:translateX(-50%);
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="header-left">
+      <a href="index.html" class="back-link">⟵</a>
+      <div>
+        <div class="title-main">通知センター</div>
+        <div class="title-sub">締切やTODOなどの情報をまとめて確認できます</div>
+      </div>
+    </div>
+    <div class="header-right" id="todayLabel"></div>
+  </header>
+
+  <main>
+    <div class="section-title">今日・明日にやること</div>
+    <div class="section-sub">ホーム画面のTODOリストから読み込んでいます。</div>
+    <div class="card" id="todayTodoBox">
+      <!-- JS で表示 -->
+    </div>
+
+    <div class="section-title">登録状況のサマリー</div>
+    <div class="section-sub">マイページ・選考管理・カレンダーの状況をざっくり確認できます。</div>
+    <div class="card" id="summaryBox">
+      <!-- JS で表示 -->
+    </div>
+
+    <div class="section-title">今後のアップデート予定</div>
+    <div class="section-sub">選考管理・カレンダーと連携して、面接日程や締切をここに表示することもできます。</div>
+    <div class="card">
+      ・ES締切や面接日を自動でリスト表示<br>
+      ・「あと◯日」でソート<br>
+      ・企業ごとのアラート設定　など
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="index.html" class="tab-item">
+      <div class="tab-icon">🏠</div>
+      <div>ホーム</div>
+    </a>
+    <a href="mypage.html" class="tab-item">
+      <div class="tab-icon">🏢</div>
+      <div>マイページ</div>
+    </a>
+    <a href="senkou.html" class="tab-item">
+      <div class="tab-icon">📂</div>
+      <div>選考</div>
+    </a>
+    <a href="calendar.html" class="tab-item">
+      <div class="tab-icon">📅</div>
+      <div>予定</div>
+    </a>
+    <a href="research.html" class="tab-item">
+      <div class="tab-icon">📘</div>
+      <div>研究</div>
+    </a>
+  </nav>
+</div>
+
+<script>
+  // 今日の日付
+  (function(){
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = d.getMonth()+1;
+    const day = d.getDate();
+    const w = ["日","月","火","水","木","金","土"][d.getDay()];
+    document.getElementById("todayLabel").textContent = `${y}/${m}/${day} (${w})`;
+  })();
+
+  // TODOリスト読み込み（indexの "shukatsu_todos" を使う）
+  (function(){
+    const box = document.getElementById("todayTodoBox");
+    const STORAGE_KEY = "shukatsu_todos";
+    const todos = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+    if (!todos || todos.length === 0) {
+      box.innerHTML = '<div class="notify-empty">ホーム画面の「今日のTODOリスト」に追加した内容がここに表示されます。</div>';
+      return;
+    }
+
+    let html = "";
+    let hasUndone = false;
+    todos.forEach(t=>{
+      if (!t.done) {
+        hasUndone = true;
+        html += `
+          <div class="notify-item">
+            <div class="notify-title">・${t.text}</div>
+            <div class="notify-meta">（ホームのTODOリストから管理）</div>
+          </div>
+        `;
+      }
+    });
+
+    if (!hasUndone) {
+      html = '<div class="notify-empty">未完了のTODOはありません。おつかれさまです！</div>';
+    }
+    box.innerHTML = html;
+  })();
+
+  // サマリー（登録企業数など）
+  (function(){
+    const box = document.getElementById("summaryBox");
+    const COMP_KEY = "shukatsu_companies";
+    const companies = JSON.parse(localStorage.getItem(COMP_KEY) || "[]");
+
+    const compCount = companies.length;
+
+    let html = "";
+    html += `・マイページに登録されている企業数：<strong>${compCount}</strong> 社<br>`;
+    html += `・選考管理やカレンダーで登録した日程は、今後ここにも表示予定です。`;
+
+    box.innerHTML = html;
+  })();
+</script>
+</body>
+</html>

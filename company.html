@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>就活くん（仮） - 企業詳細</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0078d7">
+
+  <style>
+    body {
+      font-family: "游ゴシック体", "YuGothic", sans-serif;
+      background: #f7f7f7;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.1);
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 10px;
+      text-decoration: none;
+      color: #0078d7;
+      font-size: 14px;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .company-name {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .tag-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+    .pill-status { background: #e3f2fd; color: #1565c0; }
+    .pill-type { background: #e8f5e9; color: #2e7d32; }
+    .pill-industry { background: #eceff1; color: #455a64; }
+
+    .stars span {
+      cursor: pointer;
+      color: #ffb300;
+      font-size: 18px;
+    }
+
+    .section-title {
+      font-weight: 600;
+      margin: 18px 0 6px;
+      font-size: 14px;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 3px;
+    }
+    .property-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 13px;
+    }
+    .property-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+    }
+    .property-label {
+      width: 140px;
+      color: #555;
+    }
+    .property-control {
+      flex: 1;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 6px 8px;
+      font-size: 13px;
+      box-sizing: border-box;
+    }
+    textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    .small-note {
+      font-size: 11px;
+      color: #777;
+      margin-top: 4px;
+    }
+
+    /* ES記録 UI */
+    .es-select-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .es-select-row select {
+      flex: 1 1 260px;
+      padding: 6px 8px;
+    }
+
+    .es-add {
+      border: 1px solid #eee;
+      border-radius: 8px;
+      padding: 8px;
+      margin-bottom: 8px;
+      background: #fafafa;
+    }
+    .es-add-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .es-add-row select,
+    .es-add-row input[type="text"] {
+      flex: 1 1 160px;
+    }
+    .es-add-row input[type="date"] {
+      flex: 0 0 140px;
+    }
+    #esQaContainer {
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .es-qa-group {
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      padding: 6px;
+      background: #fff;
+    }
+    .es-qa-group textarea {
+      min-height: 50px;
+      margin-top: 2px;
+    }
+    .es-qa-label {
+      font-size: 12px;
+      color: #555;
+    }
+    .es-add-buttons {
+      margin-top: 6px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .es-add-buttons button {
+      padding: 6px 10px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    #addQuestionBtn {
+      background: #eceff1;
+      color: #333;
+    }
+    #esSaveButton {
+      background: #0078d7;
+      color: #fff;
+    }
+
+    .es-category-heading {
+      margin-top: 10px;
+      margin-bottom: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #444;
+      padding: 4px 6px;
+      background: #f5f5f5;
+      border-radius: 6px;
+    }
+
+    .es-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .es-item {
+      border: 1px solid #eee;
+      border-radius: 8px;
+      padding: 8px;
+      margin-bottom: 6px;
+      background: #fff;
+      font-size: 13px;
+    }
+    .es-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .es-item-title {
+      font-weight: 600;
+    }
+    .es-item-subtitle {
+      font-size: 12px;
+      color: #666;
+    }
+    .es-item-date {
+      font-size: 12px;
+      color: #666;
+    }
+    .es-delete-btn {
+      border: none;
+      background: none;
+      color: #e53935;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .es-qa-block {
+      margin-top: 4px;
+      padding-top: 4px;
+      border-top: 1px dashed #eee;
+    }
+    .es-qa-block-title {
+      font-size: 12px;
+      color: #555;
+      margin-bottom: 2px;
+    }
+    .es-qa-q,
+    .es-qa-a {
+      font-size: 13px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .es-qa-label-inline {
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    /* 選考管理のイベント一覧 */
+    .event-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 13px;
+    }
+    .event-item {
+      border: 1px solid #eee;
+      border-radius: 8px;
+      padding: 6px 8px;
+      margin-bottom: 6px;
+      background: #fafafa;
+    }
+    .event-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 2px;
+    }
+    .event-kind {
+      font-size: 12px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #e3f2fd;
+      color: #1565c0;
+      white-space: nowrap;
+    }
+    .event-date {
+      font-size: 12px;
+      color: #555;
+    }
+    .event-memo {
+      font-size: 12px;
+      color: #444;
+      margin-top: 2px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    @media (max-width: 720px) {
+      body { padding: 12px; }
+      .property-label { width: 100px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="back-link">⟵ホーム画面に戻る</a>
+
+  <div class="container">
+    <!-- ヘッダー -->
+    <div class="header">
+      <div>
+        <div class="company-name" id="companyName"></div>
+        <div class="tag-row">
+          <span id="pillStatus" class="pill pill-status"></span>
+          <span id="pillType" class="pill pill-type"></span>
+          <span id="pillIndustry" class="pill pill-industry"></span>
+        </div>
+      </div>
+      <div class="stars" id="starControl"></div>
+    </div>
+
+    <!-- ① ログイン情報 -->
+    <div class="section-title">ログイン情報</div>
+    <ul class="property-list">
+      <li class="property-item">
+        <div class="property-label">マイページURL</div>
+        <div class="property-control">
+          <input type="text" id="loginUrlInput" placeholder="https:// から始まるURL">
+          <div class="small-note">
+            <a href="#" id="loginUrlOpen" target="_blank">▶ 開く</a>
+          </div>
+        </div>
+      </li>
+      <li class="property-item">
+        <div class="property-label">ID / メール</div>
+        <div class="property-control">
+          <input type="text" id="loginIdInput" placeholder="ログインIDや登録メールアドレス">
+        </div>
+      </li>
+      <li class="property-item">
+        <div class="property-label">パスワード</div>
+        <div class="property-control">
+          <input type="text" id="loginPwInput" placeholder="パスワード">
+        </div>
+      </li>
+    </ul>
+
+    <!-- ② 基本情報 -->
+    <div class="section-title">基本情報</div>
+    <ul class="property-list">
+      <li class="property-item">
+        <div class="property-label">選考状況</div>
+        <div class="property-control">
+          <select id="statusSelect">
+            <option>未エントリー</option>
+            <option>ES作成中</option>
+            <option>ES提出済</option>
+            <option>WEBテスト前</option>
+            <option>WEBテスト済</option>
+            <option>一次面接前</option>
+            <option>一次面接済</option>
+            <option>二次面接前</option>
+            <option>二次面接済</option>
+            <option>三次面接前</option>
+            <option>三次面接済</option>
+            <option>最終面接前</option>
+            <option>最終面接済</option>
+            <option>選考終了</option>
+            <option>内定</option>
+          </select>
+        </div>
+      </li>
+      <li class="property-item">
+        <div class="property-label">業界</div>
+        <div class="property-control">
+          <input type="text" id="industryInput" placeholder="例）商社 / IT / 広告 など">
+        </div>
+      </li>
+    </ul>
+
+    <!-- ③ 選考スケジュール -->
+    <div class="section-title">この会社の選考スケジュール</div>
+    <div class="small-note">
+      「選考管理」ページで登録した、この会社に関する予定が自動で表示されます。
+    </div>
+    <ul id="eventList" class="event-list"></ul>
+    <div id="noEventMessage" class="small-note" style="display:none;">
+      まだこの会社の予定は登録されていません（選考管理ページから追加できます）。
+    </div>
+
+    <!-- ④ 提出済みES（カテゴリごと＋質問複数、切り替え編集） -->
+    <div class="section-title">提出済みES</div>
+    <div class="small-note">
+      上のプルダウンで編集したいESを選ぶと、下の質問・回答も切り替わります。<br>
+      「新規作成」を選ぶと、新しいESとして保存できます。
+    </div>
+
+    <!-- どのESを編集するか選ぶ -->
+    <div class="es-select-row">
+      <span>編集するES：</span>
+      <select id="esRecordSelect">
+        <option value="new">新規作成（新しいESを登録）</option>
+      </select>
+    </div>
+
+    <!-- ES編集フォーム -->
+    <div class="es-add">
+      <div class="es-add-row">
+        <select id="esCategorySelect">
+          <option value="">選考カテゴリ（必須）</option>
+          <option value="サマーインターン">サマーインターン</option>
+          <option value="ウィンターインターン">ウィンターインターン</option>
+          <option value="本選考">本選考</option>
+          <option value="早期選考">早期選考</option>
+          <option value="その他">その他</option>
+        </select>
+        <input type="text" id="esTitleInput" placeholder="任意のタイトル（例：総合職コースES）">
+        <input type="date" id="esDateInput">
+      </div>
+
+      <div id="esQaContainer">
+        <!-- 初期：1つの質問ブロック -->
+        <div class="es-qa-group">
+          <div class="es-qa-label">質問</div>
+          <textarea class="es-q-input" placeholder="例）あなたの好きな動物は？"></textarea>
+          <div class="es-qa-label" style="margin-top:4px;">回答</div>
+          <textarea class="es-a-input" placeholder="例）犬。理由は〜〜〜"></textarea>
+        </div>
+      </div>
+
+      <div class="es-add-buttons">
+        <button id="addQuestionBtn" type="button">質問を追加</button>
+        <button id="esSaveButton" type="button">このESを保存</button>
+      </div>
+    </div>
+
+    <!-- ES一覧（読み取り用） -->
+    <ul id="esList" class="es-list"></ul>
+
+    <!-- ⑤ メモ -->
+    <div class="section-title">メモ</div>
+    <textarea id="memoArea" placeholder="志望理由に使えそうなポイントや、OB訪問で聞いたことなどをメモしておくと便利です。"></textarea>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "shukatsu_companies";
+    const EVENTS_KEY  = "shukatsu_events";
+
+    const params = new URLSearchParams(location.search);
+    const companyName = params.get("name");
+
+    let companies = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let events    = JSON.parse(localStorage.getItem(EVENTS_KEY)  || "[]");
+    let company   = companies.find(c => c.name === companyName);
+
+    if (!company) {
+      alert("企業が見つかりませんでした。");
+      location.href = "mypage.html";
+    }
+
+    const el = {
+      name: document.getElementById("companyName"),
+      pillStatus: document.getElementById("pillStatus"),
+      pillType: document.getElementById("pillType"),
+      pillIndustry: document.getElementById("pillIndustry"),
+      stars: document.getElementById("starControl"),
+
+      loginUrl: document.getElementById("loginUrlInput"),
+      loginUrlOpen: document.getElementById("loginUrlOpen"),
+      loginId: document.getElementById("loginIdInput"),
+      loginPw: document.getElementById("loginPwInput"),
+
+      status: document.getElementById("statusSelect"),
+      industry: document.getElementById("industryInput"),
+
+      eventList: document.getElementById("eventList"),
+      noEventMessage: document.getElementById("noEventMessage"),
+
+      esRecordSelect: document.getElementById("esRecordSelect"),
+      esCategory: document.getElementById("esCategorySelect"),
+      esTitle: document.getElementById("esTitleInput"),
+      esDate: document.getElementById("esDateInput"),
+      esQaContainer: document.getElementById("esQaContainer"),
+      addQuestionBtn: document.getElementById("addQuestionBtn"),
+      esSaveButton: document.getElementById("esSaveButton"),
+      esList: document.getElementById("esList"),
+
+      memo: document.getElementById("memoArea"),
+    };
+
+    let currentEsId = null; // 今フォームで編集しているESの id（新規は null）
+
+    function saveCompanies() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(companies));
+    }
+
+    function updatePills() {
+      el.pillStatus.textContent   = company.status || "未エントリー";
+      el.pillType.textContent     = "本選考";
+      el.pillIndustry.textContent = company.industry || "業界未設定";
+    }
+
+    function renderStars() {
+      el.stars.innerHTML = "";
+      const level = company.priority || 0;
+      for (let i = 1; i <= 5; i++) {
+        const s = document.createElement("span");
+        s.textContent = i <= level ? "★" : "☆";
+        s.addEventListener("click", () => {
+          company.priority = i;
+          saveCompanies();
+          renderStars();
+        });
+        el.stars.appendChild(s);
+      }
+    }
+
+    function setupLoginUrlLink() {
+      const url = (company.loginUrl || "").trim();
+      el.loginUrl.value = url;
+      if (url) {
+        el.loginUrlOpen.href = url;
+        el.loginUrlOpen.style.pointerEvents = "auto";
+        el.loginUrlOpen.style.opacity = "1";
+      } else {
+        el.loginUrlOpen.href = "#";
+        el.loginUrlOpen.style.pointerEvents = "none";
+        el.loginUrlOpen.style.opacity = "0.4";
+      }
+    }
+
+    function renderEventList() {
+      el.eventList.innerHTML = "";
+      const list = events
+        .filter(e => e.company === company.name)
+        .slice()
+        .sort((a,b)=>{
+          const ak = (a.date||"") + " " + (a.time||"");
+          const bk = (b.date||"") + " " + (b.time||"");
+          return ak.localeCompare(bk);
+        });
+
+      if (list.length === 0) {
+        el.noEventMessage.style.display = "block";
+        return;
+      }
+      el.noEventMessage.style.display = "none";
+
+      list.forEach(e=>{
+        const li = document.createElement("li");
+        li.className = "event-item";
+
+        const top = document.createElement("div");
+        top.className = "event-top";
+
+        const kindSpan = document.createElement("span");
+        kindSpan.className = "event-kind";
+        kindSpan.textContent = e.kind || "予定";
+
+        const dateSpan = document.createElement("span");
+        dateSpan.className = "event-date";
+        const dateText = e.date || "日付未設定";
+        const timeText = e.time ? ` ${e.time}` : "";
+        dateSpan.textContent = dateText + timeText;
+
+        top.appendChild(kindSpan);
+        top.appendChild(dateSpan);
+        li.appendChild(top);
+
+        if (e.memo) {
+          const memoDiv = document.createElement("div");
+          memoDiv.className = "event-memo";
+          memoDiv.textContent = e.memo;
+          li.appendChild(memoDiv);
+        }
+
+        el.eventList.appendChild(li);
+      });
+    }
+
+    // === ES 周り ===
+
+    // 質問ブロックを1つ追加
+    function addQuestionBlock(qText = "", aText = "") {
+      const group = document.createElement("div");
+      group.className = "es-qa-group";
+      group.innerHTML = `
+        <div class="es-qa-label">質問</div>
+        <textarea class="es-q-input" placeholder="質問を入力"></textarea>
+        <div class="es-qa-label" style="margin-top:4px;">回答</div>
+        <textarea class="es-a-input" placeholder="回答を入力"></textarea>
+      `;
+      el.esQaContainer.appendChild(group);
+      group.querySelector(".es-q-input").value = qText;
+      group.querySelector(".es-a-input").value = aText;
+    }
+
+    // フォームを指定のESデータで埋める（または新規）
+    function loadEsToForm(es) {
+      if (!es) {
+        // 新規
+        currentEsId = null;
+        el.esCategory.value = "";
+        el.esTitle.value = "";
+        el.esDate.value = "";
+        el.esQaContainer.innerHTML = "";
+        addQuestionBlock();
+        return;
+      }
+      currentEsId = es.id;
+      el.esCategory.value = es.category || "";
+      el.esTitle.value = es.title || "";
+      el.esDate.value = es.date || "";
+      el.esQaContainer.innerHTML = "";
+      const qs = es.questions && es.questions.length ? es.questions : [{question:"",answer:""}];
+      qs.forEach(q => {
+        addQuestionBlock(q.question || "", q.answer || "");
+      });
+    }
+
+    // ESセレクトの選択肢を作り直す
+    function rebuildEsSelect() {
+      const select = el.esRecordSelect;
+      select.innerHTML = "";
+      const optNew = document.createElement("option");
+      optNew.value = "new";
+      optNew.textContent = "新規作成（新しいESを登録）";
+      select.appendChild(optNew);
+
+      if (!Array.isArray(company.esRecords)) company.esRecords = [];
+
+      company.esRecords.forEach(es => {
+        const opt = document.createElement("option");
+        opt.value = String(es.id);
+        const labelCategory = es.category || "（カテゴリ未設定）";
+        const labelTitle = es.title || "タイトルなし";
+        const labelDate = es.date || "";
+        opt.textContent = `${labelCategory} / ${labelTitle} ${labelDate}`;
+        select.appendChild(opt);
+      });
+
+      // 現在編集中のESに合わせて選択状態を反映
+      if (!currentEsId) {
+        select.value = "new";
+      } else {
+        const found = company.esRecords.find(es => es.id === currentEsId);
+        select.value = found ? String(currentEsId) : "new";
+      }
+    }
+
+    // ES一覧（読み取り用）を描画
+    function renderEsList() {
+      el.esList.innerHTML = "";
+      if (!Array.isArray(company.esRecords)) company.esRecords = [];
+
+      // 旧形式 {question,answer} → 新形式 questions:[{q,a}] 変換
+      company.esRecords.forEach(es=>{
+        if (!es.questions) {
+          es.questions = [];
+          if (es.question || es.answer) {
+            es.questions.push({ question: es.question || "", answer: es.answer || "" });
+          }
+        }
+        if (!es.category) es.category = "（カテゴリ未設定）";
+      });
+
+      const sorted = company.esRecords.slice().sort((a,b)=>{
+        const ca = a.category || "";
+        const cb = b.category || "";
+        if (ca !== cb) return ca.localeCompare(cb, "ja");
+        const da = a.date || "";
+        const db = b.date || "";
+        return da.localeCompare(db);
+      });
+
+      let lastCategory = null;
+
+      sorted.forEach(es=>{
+        if (es.category !== lastCategory) {
+          lastCategory = es.category;
+          const catDiv = document.createElement("div");
+          catDiv.className = "es-category-heading";
+          catDiv.textContent = es.category;
+          el.esList.appendChild(catDiv);
+        }
+
+        const li = document.createElement("li");
+        li.className = "es-item";
+
+        const header = document.createElement("div");
+        header.className = "es-item-header";
+
+        const left = document.createElement("div");
+        const titleSpan = document.createElement("div");
+        titleSpan.className = "es-item-title";
+        titleSpan.textContent = es.title || "（タイトル未入力）";
+
+        const subSpan = document.createElement("div");
+        subSpan.className = "es-item-subtitle";
+        subSpan.textContent = es.category || "";
+
+        left.appendChild(titleSpan);
+        left.appendChild(subSpan);
+
+        const right = document.createElement("div");
+        right.style.display = "flex";
+        right.style.alignItems = "center";
+        right.style.gap = "6px";
+
+        const dateSpan = document.createElement("span");
+        dateSpan.className = "es-item-date";
+        dateSpan.textContent = es.date || "";
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "es-delete-btn";
+        delBtn.textContent = "削除";
+        delBtn.addEventListener("click", () => {
+          const idx = company.esRecords.findIndex(x => x.id === es.id);
+          if (idx >= 0) {
+            company.esRecords.splice(idx, 1);
+            if (currentEsId === es.id) {
+              currentEsId = null;
+              loadEsToForm(null);
+            }
+            saveCompanies();
+            renderEsList();
+            rebuildEsSelect();
+          }
+        });
+
+        right.appendChild(dateSpan);
+        right.appendChild(delBtn);
+
+        header.appendChild(left);
+        header.appendChild(right);
+        li.appendChild(header);
+
+        (es.questions || []).forEach((qa, i) => {
+          const block = document.createElement("div");
+          block.className = "es-qa-block";
+
+          const title = document.createElement("div");
+          title.className = "es-qa-block-title";
+          title.textContent = `質問${i + 1}`;
+
+          const qDiv = document.createElement("div");
+          qDiv.className = "es-qa-q";
+          qDiv.innerHTML = `<span class="es-qa-label-inline">Q.</span>${(qa.question || "").replace(/\n/g,"<br>")}`;
+
+          const aDiv = document.createElement("div");
+          aDiv.className = "es-qa-a";
+          aDiv.innerHTML = `<span class="es-qa-label-inline">A.</span>${(qa.answer || "").replace(/\n/g,"<br>")}`;
+
+          block.appendChild(title);
+          block.appendChild(qDiv);
+          block.appendChild(aDiv);
+          li.appendChild(block);
+        });
+
+        el.esList.appendChild(li);
+      });
+
+      saveCompanies();
+    }
+
+    // ===== 初期セットアップ =====
+    el.name.textContent   = company.name || "(名称未設定)";
+    el.status.value       = company.status || "未エントリー";
+    el.industry.value     = company.industry || "";
+    el.memo.value         = company.memo || "";
+    el.loginUrl.value     = company.loginUrl || "";
+    el.loginId.value      = company.loginId || "";
+    el.loginPw.value      = company.loginPassword || "";
+
+    if (!Array.isArray(company.esRecords)) company.esRecords = [];
+
+    renderStars();
+    updatePills();
+    setupLoginUrlLink();
+    renderEventList();
+    renderEsList();
+    rebuildEsSelect();
+    loadEsToForm(null); // 初期は「新規作成」
+
+    // ===== イベント設定 =====
+
+    // 基本情報
+    el.status.addEventListener("change", () => {
+      company.status = el.status.value;
+      saveCompanies();
+      updatePills();
+    });
+    el.industry.addEventListener("input", () => {
+      company.industry = el.industry.value;
+      saveCompanies();
+      updatePills();
+    });
+    el.memo.addEventListener("input", () => {
+      company.memo = el.memo.value;
+      saveCompanies();
+    });
+
+    // ログイン情報
+    el.loginUrl.addEventListener("input", () => {
+      company.loginUrl = el.loginUrl.value;
+      saveCompanies();
+      setupLoginUrlLink();
+    });
+    el.loginId.addEventListener("input", () => {
+      company.loginId = el.loginId.value;
+      saveCompanies();
+    });
+    el.loginPw.addEventListener("input", () => {
+      company.loginPassword = el.loginPw.value;
+      saveCompanies();
+    });
+
+    // ES：どのESを編集するか選んだとき
+    el.esRecordSelect.addEventListener("change", () => {
+      const val = el.esRecordSelect.value;
+      if (val === "new") {
+        loadEsToForm(null);
+      } else {
+        const id = Number(val);
+        const es = company.esRecords.find(x => x.id === id);
+        loadEsToForm(es || null);
+      }
+    });
+
+    // ES：質問追加
+    el.addQuestionBtn.addEventListener("click", () => {
+      addQuestionBlock();
+    });
+
+    // ES：保存（新規 or 上書き）
+    el.esSaveButton.addEventListener("click", () => {
+      const category = el.esCategory.value.trim();
+      const title    = el.esTitle.value.trim();
+      const date     = el.esDate.value;
+      const qaGroups = el.esQaContainer.querySelectorAll(".es-qa-group");
+
+      if (!category) {
+        alert("選考カテゴリを選んでください");
+        return;
+      }
+
+      const questions = [];
+      qaGroups.forEach(g=>{
+        const q = g.querySelector(".es-q-input").value.trim();
+        const a = g.querySelector(".es-a-input").value.trim();
+        if (q || a) questions.push({ question:q, answer:a });
+      });
+
+      if (questions.length === 0) {
+        alert("質問・回答を1つ以上入力してください");
+        return;
+      }
+
+      if (currentEsId == null) {
+        // 新規作成
+        const newId = Date.now();
+        company.esRecords.push({
+          id: newId,
+          category,
+          title,
+          date,
+          questions
+        });
+        currentEsId = newId;
+      } else {
+        // 既存ESを上書き
+        const idx = company.esRecords.findIndex(x => x.id === currentEsId);
+        if (idx >= 0) {
+          company.esRecords[idx].category  = category;
+          company.esRecords[idx].title     = title;
+          company.esRecords[idx].date      = date;
+          company.esRecords[idx].questions = questions;
+        } else {
+          // 見つからない場合は新規扱い
+          const newId = Date.now();
+          company.esRecords.push({
+            id: newId,
+            category,
+            title,
+            date,
+            questions
+          });
+          currentEsId = newId;
+        }
+      }
+
+      saveCompanies();
+      renderEsList();
+      rebuildEsSelect();
+      // セレクトで今のESを選択状態に
+      if (currentEsId) {
+        el.esRecordSelect.value = String(currentEsId);
+      }
+      alert("ESを保存しました");
+    });
+  </script>
+</body>
+</html>

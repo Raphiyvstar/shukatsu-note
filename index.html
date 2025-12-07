@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>就活ノート - ホーム</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#ffffff">
+
+  <style>
+    :root{
+      --main:#0078d7;
+      --bg:#f4f5f7;
+      --card:#ffffff;
+      --text-main:#222;
+      --text-sub:#666;
+      --border:#e0e0e0;
+    }
+    *{ box-sizing:border-box; }
+
+    body{
+      margin:0;
+      font-family:"游ゴシック体","YuGothic",sans-serif;
+      background:var(--bg);
+      color:var(--text-main);
+    }
+
+    .app{
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      padding-bottom:60px; /* 下タブ分 */
+    }
+
+    /* 上部バー */
+    .top-bar{
+      height:52px;
+      background:#ffffff;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 12px;
+      position:sticky;
+      top:0;
+      z-index:20;
+    }
+    .top-left,
+    .top-right{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width:0;
+    }
+    .menu-btn{
+      font-size:22px;
+      cursor:pointer;
+      padding:4px 6px;
+      border-radius:6px;
+    }
+    .menu-btn:hover{
+      background:#f0f0f0;
+    }
+    .logo-text{
+      font-family:"Times New Roman",serif;
+      font-size:20px;
+      letter-spacing:0.08em;
+    }
+    .logo-sub{
+      font-size:10px;
+      color:var(--text-sub);
+    }
+    .top-icon{
+      font-size:20px;
+      cursor:pointer;
+    }
+
+    /* サイドメニュー */
+    .side-backdrop{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.25);
+      display:none;
+      z-index:30;
+    }
+    .side-menu{
+      position:absolute;
+      top:0;
+      left:0;
+      width:220px;
+      height:100%;
+      background:#ffffff;
+      box-shadow:2px 0 10px rgba(0,0,0,0.2);
+      padding:14px 10px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .side-title{
+      font-size:14px;
+      font-weight:600;
+      margin-bottom:6px;
+    }
+    .side-link{
+      text-decoration:none;
+      font-size:13px;
+      color:var(--text-main);
+      padding:6px 8px;
+      border-radius:8px;
+      display:flex;
+      align-items:center;
+      gap:6px;
+    }
+    .side-link:hover{
+      background:#f4f6ff;
+      color:var(--main);
+    }
+
+    /* メインコンテンツ */
+    .main{
+      flex:1;
+      padding:10px 12px 70px;
+      max-width:960px;
+      margin:0 auto;
+    }
+
+    /* 丸いショートカットボタン */
+    .circle-menu-wrap{
+      overflow-x:auto;
+      padding-bottom:8px;
+      margin-bottom:4px;
+    }
+    .circle-menu{
+      display:flex;
+      gap:10px;
+      padding:6px 2px 4px;
+      min-width:560px;
+    }
+    .circle-item{
+      flex:0 0 auto;
+      width:72px;
+      text-align:center;
+      font-size:11px;
+      color:var(--text-sub);
+      text-decoration:none;
+    }
+    .circle-icon{
+      width:64px;
+      height:64px;
+      border-radius:999px;
+      background:#ffffff;
+      border:1px solid #e5e5e5;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      margin:0 auto 5px;
+      box-shadow:0 1px 3px rgba(0,0,0,0.06);
+      font-size:24px;
+    }
+
+    /* セクションタイトル */
+    .section-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      margin:6px 2px 4px;
+      font-size:13px;
+    }
+    .section-title{
+      font-weight:600;
+    }
+    .section-sub{
+      font-size:11px;
+      color:var(--text-sub);
+      display:flex;
+      align-items:center;
+      gap:4px;
+    }
+
+    /* ソート行 */
+    .sort-row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      margin:4px 2px 6px;
+      font-size:11px;
+      color:var(--text-sub);
+    }
+    .sort-left{
+      display:flex;
+      align-items:center;
+      gap:6px;
+    }
+    .sort-icon{
+      font-size:16px;
+    }
+    .view-toggle{
+      display:flex;
+      gap:4px;
+    }
+    .view-btn{
+      width:28px;
+      height:24px;
+      border-radius:6px;
+      border:1px solid #ccc;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:14px;
+      background:#fff;
+      cursor:pointer;
+    }
+    .view-btn.active{
+      border-color:var(--main);
+      color:var(--main);
+    }
+
+    /* カード一覧 */
+    .cards{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+      gap:10px;
+      margin-top:4px;
+    }
+    .card-link{
+      text-decoration:none;
+      color:inherit;
+    }
+    .company-card{
+      background:var(--card);
+      border-radius:12px;
+      border:1px solid #e3e3e3;
+      box-shadow:0 1px 4px rgba(0,0,0,0.06);
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      min-height:150px;
+      position:relative;
+    }
+    .card-thumb{
+      height:70px;
+      background:linear-gradient(135deg,#f0f4ff,#fdfbff);
+      position:relative;
+    }
+    .card-pin{
+      position:absolute;
+      top:6px;
+      left:8px;
+      font-size:14px;
+    }
+    .card-menu-dot{
+      position:absolute;
+      top:6px;
+      right:8px;
+      font-size:16px;
+    }
+    .card-body{
+      padding:8px 10px 8px;
+      font-size:12px;
+    }
+    .card-name{
+      font-size:14px;
+      font-weight:600;
+      margin-bottom:4px;
+    }
+    .card-status{
+      font-size:11px;
+      color:var(--text-sub);
+      margin-bottom:4px;
+    }
+    .status-pill{
+      display:inline-block;
+      padding:2px 8px;
+      border-radius:999px;
+      background:#e8f3ff;
+      color:#2962ff;
+      font-size:10px;
+      margin-right:4px;
+    }
+    .card-dates{
+      font-size:10px;
+      color:var(--text-sub);
+      line-height:1.4;
+    }
+
+    .empty{
+      font-size:12px;
+      color:var(--text-sub);
+      margin:10px 4px;
+    }
+
+    /* TODO リスト */
+    .todo-section{
+      margin-top:14px;
+    }
+    .todo-card{
+      background:var(--card);
+      border-radius:12px;
+      border:1px solid #e3e3e3;
+      box-shadow:0 1px 4px rgba(0,0,0,0.06);
+      padding:10px;
+      font-size:12px;
+    }
+    .todo-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:6px;
+    }
+    .todo-title{
+      font-size:13px;
+      font-weight:600;
+    }
+    .todo-input-row{
+      display:flex;
+      gap:6px;
+      margin-bottom:6px;
+    }
+    .todo-input-row input{
+      flex:1;
+      padding:5px 8px;
+      border-radius:8px;
+      border:1px solid #ccc;
+      font-size:12px;
+    }
+    .todo-input-row button{
+      padding:5px 10px;
+      border-radius:8px;
+      border:none;
+      background:var(--main);
+      color:#fff;
+      font-size:12px;
+      cursor:pointer;
+    }
+    .todo-input-row button:hover{
+      background:#005fa3;
+    }
+    .todo-list{
+      list-style:none;
+      padding:0;
+      margin:0;
+      max-height:200px;
+      overflow-y:auto;
+    }
+    .todo-item{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:3px 0;
+      border-bottom:1px solid #f0f0f0;
+      gap:6px;
+    }
+    .todo-left{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      flex:1;
+    }
+    .todo-text{
+      font-size:12px;
+    }
+    .todo-text.done{
+      text-decoration:line-through;
+      color:#999;
+    }
+    .todo-delete{
+      border:none;
+      background:none;
+      font-size:14px;
+      cursor:pointer;
+      color:#aaa;
+    }
+    .todo-delete:hover{
+      color:#e53935;
+    }
+
+    /* 右下の＋ボタン */
+    .fab{
+      position:fixed;
+      right:16px;
+      bottom:70px;
+      width:56px;
+      height:56px;
+      border-radius:999px;
+      background:#ffffff;
+      box-shadow:0 4px 12px rgba(0,0,0,0.2);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:26px;
+      cursor:pointer;
+      z-index:25;
+    }
+
+    /* 下部タブバー */
+    .bottom-nav{
+      position:fixed;
+      left:0;
+      right:0;
+      bottom:0;
+      height:56px;
+      background:#ffffff;
+      border-top:1px solid #dcdcdc;
+      display:flex;
+      justify-content:space-around;
+      align-items:center;
+      font-size:11px;
+      z-index:15;
+    }
+    .tab-item{
+      flex:1;
+      text-align:center;
+      text-decoration:none;
+      color:#888;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:2px;
+    }
+    .tab-icon{
+      font-size:20px;
+      line-height:1;
+    }
+    .tab-item.active{
+      color:var(--main);
+      font-weight:600;
+    }
+    .tab-item.active .tab-icon{
+      transform:translateY(-1px);
+    }
+
+    @media(min-width:900px){
+      .app{
+        max-width:960px;
+        margin:0 auto;
+        border-left:1px solid #ddd;
+        border-right:1px solid #ddd;
+      }
+      .bottom-nav{
+        max-width:960px;
+        margin:0 auto;
+        left:50%;
+        transform:translateX(-50%);
+      }
+      .fab{
+        right:calc(50% - 480px + 16px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- サイドメニュー -->
+    <div class="side-backdrop" id="sideBackdrop">
+      <div class="side-menu">
+        <div class="side-title">メニュー</div>
+        <a href="index.html" class="side-link">🏠 ホーム</a>
+        <a href="mypage.html" class="side-link">🏢 マイページ</a>
+        <a href="research.html" class="side-link">📘 企業研究</a>
+        <a href="senkou.html" class="side-link">📂 選考管理</a>
+        <a href="calendar.html" class="side-link">📅 カレンダー</a>
+        <a href="memo.html" class="side-link">📝 メモ</a>
+      </div>
+    </div>
+
+    <!-- 上バー -->
+    <header class="top-bar">
+      <div class="top-left">
+        <div class="menu-btn" id="menuBtn">☰</div>
+        <div>
+          <div class="logo-text">Shukatsu Note</div>
+          <div class="logo-sub">就活ノートアプリ</div>
+        </div>
+      </div>
+      <div class="top-right">
+  <div id="todayLabel" style="font-size:11px; color:#777;"></div>
+  <a href="settings.html" class="top-icon">👤</a>
+  <a href="notifications.html" class="top-icon">🔔</a>
+</div>
+
+    </header>
+
+    <!-- メイン -->
+    <main class="main">
+      <!-- 丸ボタンメニュー -->
+      <div class="circle-menu-wrap">
+        <div class="circle-menu">
+          <a href="mypage.html" class="circle-item">
+            <div class="circle-icon">🏢</div>
+            <div>マイページ</div>
+          </a>
+          <a href="research.html" class="circle-item">
+            <div class="circle-icon">📘</div>
+            <div>企業研究</div>
+          </a>
+          <a href="senkou.html" class="circle-item">
+            <div class="circle-icon">📂</div>
+            <div>選考管理</div>
+          </a>
+          <a href="calendar.html" class="circle-item">
+            <div class="circle-icon">📅</div>
+            <div>カレンダー</div>
+          </a>
+          <a href="memo.html" class="circle-item">
+            <div class="circle-icon">📝</div>
+            <div>メモ</div>
+          </a>
+        </div>
+      </div>
+
+      <!-- 企業カード -->
+      <div class="section-head">
+        <div class="section-title">企業一覧</div>
+        <div class="section-sub">
+          <span>マイページに登録した企業が表示されます</span>
+        </div>
+      </div>
+
+      <div class="sort-row">
+        <div class="sort-left">
+          <span class="sort-icon">≡</span>
+          <span id="sortLabel">更新日（新しい順）</span>
+        </div>
+        <div class="view-toggle">
+          <div class="view-btn active">▦</div>
+          <div class="view-btn">☰</div>
+        </div>
+      </div>
+
+      <div id="cardList" class="cards"></div>
+      <div id="emptyMessage" class="empty" style="display:none;">
+        まだ企業が登録されていません。右下の<span style="font-weight:bold;">＋</span>ボタンかマイページから企業を追加してみてください。
+      </div>
+
+      <!-- TODO リスト -->
+      <section class="todo-section">
+        <div class="todo-card">
+          <div class="todo-header">
+            <div class="todo-title">今日のTODOリスト</div>
+            <div style="font-size:11px; color:#999;">※この端末の中だけに保存されます</div>
+          </div>
+          <div class="todo-input-row">
+            <input type="text" id="todoInput" placeholder="例：A社ES下書き／B社企業研究／面接の振り返り など">
+            <button id="todoAddBtn">追加</button>
+          </div>
+          <ul id="todoList" class="todo-list"></ul>
+        </div>
+      </section>
+    </main>
+
+    <!-- 右下＋ボタン -->
+    <div class="fab" id="fabBtn">＋</div>
+
+    <!-- 下タブバー -->
+    <nav class="bottom-nav">
+      <a href="index.html" class="tab-item active">
+        <div class="tab-icon">🏠</div>
+        <div>ホーム</div>
+      </a>
+      <a href="mypage.html" class="tab-item">
+        <div class="tab-icon">🏢</div>
+        <div>マイページ</div>
+      </a>
+      <a href="senkou.html" class="tab-item">
+        <div class="tab-icon">📂</div>
+        <div>選考</div>
+      </a>
+      <a href="calendar.html" class="tab-item">
+        <div class="tab-icon">📅</div>
+        <div>予定</div>
+      </a>
+      <a href="research.html" class="tab-item">
+        <div class="tab-icon">📘</div>
+        <div>研究</div>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    // 今日の日付
+    (function(){
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = d.getMonth() + 1;
+      const day = d.getDate();
+      const w = ["日","月","火","水","木","金","土"][d.getDay()];
+      document.getElementById("todayLabel").textContent =
+        `${y}/${m}/${day} (${w})`;
+    })();
+
+    // サイドメニュー開閉
+    (function(){
+      const menuBtn = document.getElementById("menuBtn");
+      const backdrop = document.getElementById("sideBackdrop");
+      menuBtn.addEventListener("click", () => {
+        backdrop.style.display = "block";
+      });
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) {
+          backdrop.style.display = "none";
+        }
+      });
+    })();
+
+    // マイページで保存している企業データをカードとして表示
+    (function(){
+      const STORAGE_KEY = "shukatsu_companies";
+      let companies = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+      const cardList = document.getElementById("cardList");
+      const emptyMessage = document.getElementById("emptyMessage");
+
+      if (!companies || companies.length === 0) {
+        emptyMessage.style.display = "block";
+        return;
+      }
+
+      const nowStr = () => {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = ("0"+(d.getMonth()+1)).slice(-2);
+        const day = ("0"+d.getDate()).slice(-2);
+        return `${y}/${m}/${day}`;
+      };
+
+      let updated = false;
+      companies.forEach(c => {
+        if (!c.createdAt) {
+          c.createdAt = nowStr();
+          updated = true;
+        }
+        if (!c.updatedAt) {
+          c.updatedAt = c.createdAt;
+          updated = true;
+        }
+      });
+      if (updated) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(companies));
+      }
+
+      // 更新日が新しい順
+      companies.sort((a,b)=>{
+        const ad = a.updatedAt || a.createdAt || "";
+        const bd = b.updatedAt || b.createdAt || "";
+        return bd.localeCompare(ad);
+      });
+
+      companies.forEach(c=>{
+        const link = document.createElement("a");
+        link.href = "company.html?name=" + encodeURIComponent(c.name);
+        link.className = "card-link";
+
+        const card = document.createElement("div");
+        card.className = "company-card";
+
+        const thumb = document.createElement("div");
+        thumb.className = "card-thumb";
+
+        const pin = document.createElement("div");
+        pin.className = "card-pin";
+        pin.textContent = "📌";
+
+        const menuDot = document.createElement("div");
+        menuDot.className = "card-menu-dot";
+        menuDot.textContent = "⋯";
+
+        thumb.appendChild(pin);
+        thumb.appendChild(menuDot);
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "card-name";
+        nameEl.textContent = c.name || "(名称未設定)";
+
+        const statusEl = document.createElement("div");
+        statusEl.className = "card-status";
+        if (c.status) {
+          const pill = document.createElement("span");
+          pill.className = "status-pill";
+          pill.textContent = c.status;
+          statusEl.appendChild(pill);
+        } else {
+          statusEl.textContent = "ステータス未入力";
+        }
+
+        const dateEl = document.createElement("div");
+        dateEl.className = "card-dates";
+        dateEl.innerHTML =
+          `更新日：${c.updatedAt || "-"}<br>作成日：${c.createdAt || "-"}`;
+
+        body.appendChild(nameEl);
+        body.appendChild(statusEl);
+        body.appendChild(dateEl);
+
+        card.appendChild(thumb);
+        card.appendChild(body);
+        link.appendChild(card);
+        cardList.appendChild(link);
+      });
+    })();
+
+    // ＋ボタン → マイページへ
+    document.getElementById("fabBtn").addEventListener("click", ()=>{
+      location.href = "mypage.html";
+    });
+
+    // TODO リスト
+    (function(){
+      const STORAGE_KEY = "shukatsu_todos";
+      const input = document.getElementById("todoInput");
+      const addBtn = document.getElementById("todoAddBtn");
+      const listEl = document.getElementById("todoList");
+
+      let todos = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+      function save(){
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+      }
+
+      function render(){
+        listEl.innerHTML = "";
+        if(todos.length === 0){
+          const li = document.createElement("li");
+          li.style.fontSize = "11px";
+          li.style.color = "#999";
+          li.textContent = "今日やることを追加してみましょう。";
+          listEl.appendChild(li);
+          return;
+        }
+        todos.forEach(t => {
+          const li = document.createElement("li");
+          li.className = "todo-item";
+
+          const left = document.createElement("div");
+          left.className = "todo-left";
+
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = !!t.done;
+          cb.addEventListener("change", ()=>{
+            t.done = cb.checked;
+            save();
+            render();
+          });
+
+          const span = document.createElement("span");
+          span.className = "todo-text" + (t.done ? " done" : "");
+          span.textContent = t.text;
+
+          left.appendChild(cb);
+          left.appendChild(span);
+
+          const del = document.createElement("button");
+          del.className = "todo-delete";
+          del.textContent = "×";
+          del.addEventListener("click", ()=>{
+            todos = todos.filter(x => x.id !== t.id);
+            save();
+            render();
+          });
+
+          li.appendChild(left);
+          li.appendChild(del);
+          listEl.appendChild(li);
+        });
+      }
+
+      addBtn.addEventListener("click", ()=>{
+        const text = input.value.trim();
+        if(!text) return;
+        todos.unshift({
+          id: Date.now(),
+          text,
+          done:false
+        });
+        input.value = "";
+        save();
+        render();
+      });
+
+      input.addEventListener("keydown", (e)=>{
+        if(e.key === "Enter"){
+          addBtn.click();
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

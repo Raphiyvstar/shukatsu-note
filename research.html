@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>就活ノート - 企業研究</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#ffffff">
+
+  <style>
+    :root{
+      --main:#0078d7;
+      --bg:#f4f5f7;
+      --card:#ffffff;
+      --text-main:#222;
+      --text-sub:#666;
+      --border:#e0e0e0;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family:"游ゴシック体","YuGothic",sans-serif;
+      background:var(--bg);
+      color:var(--text-main);
+    }
+    .app{
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      padding-bottom:60px;
+    }
+    header{
+      height:52px;
+      background:#fff;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 12px;
+    }
+    .header-left{
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .back-link{
+      font-size:20px;
+      text-decoration:none;
+      color:var(--text-main);
+      padding:4px 6px;
+      border-radius:6px;
+      cursor:pointer;
+    }
+    .back-link:hover{
+      background:#f0f0f0;
+    }
+    .title-main{
+      font-size:16px;
+      font-weight:600;
+    }
+    .title-sub{
+      font-size:11px;
+      color:var(--text-sub);
+    }
+    .header-right{
+      font-size:11px;
+      color:#777;
+    }
+
+    main{
+      flex:1;
+      max-width:960px;
+      margin:0 auto;
+      padding:10px 12px 70px;
+    }
+
+    /* 一覧モード */
+    .section-title{
+      font-size:14px;
+      font-weight:600;
+      margin:4px 2px 4px;
+    }
+    .section-sub{
+      font-size:11px;
+      color:var(--text-sub);
+      margin:0 2px 8px;
+    }
+    .cards{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+      gap:10px;
+    }
+    .card-link{
+      text-decoration:none;
+      color:inherit;
+    }
+    .company-card{
+      background:var(--card);
+      border-radius:12px;
+      border:1px solid #e3e3e3;
+      box-shadow:0 1px 4px rgba(0,0,0,0.06);
+      padding:10px;
+      font-size:12px;
+    }
+    .company-name{
+      font-size:14px;
+      font-weight:600;
+      margin-bottom:4px;
+    }
+    .company-status{
+      font-size:11px;
+      color:var(--text-sub);
+    }
+    .empty-msg{
+      font-size:12px;
+      color:var(--text-sub);
+      margin-top:10px;
+    }
+
+    /* 詳細モード */
+    .company-label{
+      font-size:12px;
+      color:var(--text-sub);
+      margin-bottom:2px;
+    }
+    .company-title{
+      font-size:18px;
+      font-weight:600;
+      margin-bottom:2px;
+    }
+    .company-basic{
+      font-size:11px;
+      color:var(--text-sub);
+      margin-bottom:6px;
+    }
+    .company-url{
+      font-size:11px;
+      color:var(--main);
+      text-decoration:none;
+      word-break:break-all;
+    }
+    .company-url-input{
+      width:100%;
+      font-size:11px;
+      padding:4px 6px;
+      border-radius:6px;
+      border:1px solid #ccc;
+      margin-top:4px;
+    }
+
+    .top-card{
+      background:var(--card);
+      border-radius:12px;
+      border:1px solid #e3e3e3;
+      box-shadow:0 1px 4px rgba(0,0,0,0.06);
+      padding:10px;
+      margin-bottom:10px;
+    }
+    .top-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+    }
+    .radar-wrap{
+      flex:1 1 220px;
+      min-width:220px;
+    }
+    .radar-title{
+      font-size:13px;
+      font-weight:600;
+      margin-bottom:4px;
+    }
+    .radar-sub{
+      font-size:11px;
+      color:var(--text-sub);
+      margin-bottom:6px;
+    }
+    canvas{
+      width:100%;
+      max-width:260px;
+      height:auto;
+      background:#fafafa;
+      border-radius:12px;
+      border:1px solid #eee;
+    }
+
+    .axis-wrap{
+      flex:1 1 220px;
+      min-width:220px;
+      font-size:12px;
+    }
+    .axis-row{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      margin-bottom:6px;
+    }
+    .axis-row input[type="text"]{
+      flex:1.2;
+      padding:3px 6px;
+      border-radius:6px;
+      border:1px solid #ccc;
+      font-size:11px;
+    }
+    .axis-row input[type="number"]{
+      width:56px;
+      padding:3px 4px;
+      border-radius:6px;
+      border:1px solid #ccc;
+      font-size:11px;
+    }
+    .axis-row span{
+      font-size:11px;
+      color:var(--text-sub);
+    }
+
+    /* メモカード群 */
+    .memo-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+      gap:10px;
+      margin-top:8px;
+    }
+    .memo-card{
+      background:var(--card);
+      border-radius:12px;
+      border:1px solid #e3e3e3;
+      box-shadow:0 1px 4px rgba(0,0,0,0.06);
+      padding:8px;
+      font-size:12px;
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+    }
+    .memo-title{
+      font-size:13px;
+      font-weight:600;
+    }
+    .memo-sub{
+      font-size:11px;
+      color:var(--text-sub);
+    }
+    .memo-textarea{
+      width:100%;
+      min-height:90px;
+      resize:vertical;
+      border-radius:8px;
+      border:1px solid #ccc;
+      padding:6px 8px;
+      font-family:inherit;
+      font-size:12px;
+    }
+
+    .save-info{
+      font-size:10px;
+      color:var(--text-sub);
+      margin-top:4px;
+      text-align:right;
+    }
+
+    /* 下部ナビ */
+    .bottom-nav{
+      position:fixed;
+      left:0;
+      right:0;
+      bottom:0;
+      height:56px;
+      background:#ffffff;
+      border-top:1px solid #dcdcdc;
+      display:flex;
+      justify-content:space-around;
+      align-items:center;
+      font-size:11px;
+      z-index:15;
+    }
+    .tab-item{
+      flex:1;
+      text-align:center;
+      text-decoration:none;
+      color:#888;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:2px;
+    }
+    .tab-icon{
+      font-size:20px;
+      line-height:1;
+    }
+    .tab-item.active{
+      color:var(--main);
+      font-weight:600;
+    }
+    .tab-item.active .tab-icon{
+      transform:translateY(-1px);
+    }
+
+    @media(min-width:900px){
+      .app{
+        max-width:960px;
+        margin:0 auto;
+        border-left:1px solid #ddd;
+        border-right:1px solid #ddd;
+      }
+      .bottom-nav{
+        max-width:960px;
+        margin:0 auto;
+        left:50%;
+        transform:translateX(-50%);
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="header-left">
+      <a href="index.html" class="back-link">⟵</a>
+      <div>
+        <div class="title-main">企業研究</div>
+        <div class="title-sub" id="headerSub"></div>
+      </div>
+    </div>
+    <div class="header-right" id="todayLabel"></div>
+  </header>
+
+  <main id="mainContent">
+    <!-- JS で一覧 or 詳細を描画 -->
+  </main>
+
+  <!-- 下部タブバー -->
+  <nav class="bottom-nav">
+    <a href="index.html" class="tab-item">
+      <div class="tab-icon">🏠</div>
+      <div>ホーム</div>
+    </a>
+    <a href="mypage.html" class="tab-item">
+      <div class="tab-icon">🏢</div>
+      <div>マイページ</div>
+    </a>
+    <a href="senkou.html" class="tab-item">
+      <div class="tab-icon">📂</div>
+      <div>選考</div>
+    </a>
+    <a href="calendar.html" class="tab-item">
+      <div class="tab-icon">📅</div>
+      <div>予定</div>
+    </a>
+    <a href="research.html" class="tab-item active">
+      <div class="tab-icon">📘</div>
+      <div>研究</div>
+    </a>
+  </nav>
+</div>
+
+<script>
+  // 今日の日付
+  (function(){
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = d.getMonth()+1;
+    const day = d.getDate();
+    const w = ["日","月","火","水","木","金","土"][d.getDay()];
+    document.getElementById("todayLabel").textContent = `${y}/${m}/${day} (${w})`;
+  })();
+
+  function getQueryParam(name){
+    const params = new URLSearchParams(location.search);
+    return params.get(name);
+  }
+
+  const COMP_KEY = "shukatsu_companies";
+  const RESEARCH_KEY = "shukatsu_research"; // 企業ごとの研究データ
+
+  const defaultAxes = [
+    "事業内容の理解度",
+    "社風・雰囲気",
+    "将来性・成長性",
+    "働きやすさ",
+    "年収・待遇"
+  ];
+
+  const mainEl = document.getElementById("mainContent");
+  const headerSubEl = document.getElementById("headerSub");
+
+  const companies = JSON.parse(localStorage.getItem(COMP_KEY) || "[]");
+  let researchData = JSON.parse(localStorage.getItem(RESEARCH_KEY) || "{}");
+
+  const companyName = getQueryParam("name");
+
+  if (!companyName) {
+    renderListMode();
+  } else {
+    renderDetailMode(companyName);
+  }
+
+  // ===== 一覧モード =====
+  function renderListMode(){
+    headerSubEl.textContent = "企業を選んで研究ページを開きます";
+
+    mainEl.innerHTML = "";
+
+    const title = document.createElement("div");
+    title.className = "section-title";
+    title.textContent = "企業一覧";
+
+    const sub = document.createElement("div");
+    sub.className = "section-sub";
+    sub.textContent = "マイページで登録した企業がここに表示されます。研究したい企業を選んでください。";
+
+    mainEl.appendChild(title);
+    mainEl.appendChild(sub);
+
+    if (!companies || companies.length === 0){
+      const empty = document.createElement("div");
+      empty.className = "empty-msg";
+      empty.innerHTML = 'まだ企業が登録されていません。<br>まずは <a href="mypage.html">マイページ</a> から企業を追加してください。';
+      mainEl.appendChild(empty);
+      return;
+    }
+
+    const cards = document.createElement("div");
+    cards.className = "cards";
+
+    companies.forEach(c => {
+      const link = document.createElement("a");
+      link.href = "research.html?name=" + encodeURIComponent(c.name);
+      link.className = "card-link";
+
+      const card = document.createElement("div");
+      card.className = "company-card";
+
+      const nameEl = document.createElement("div");
+      nameEl.className = "company-name";
+      nameEl.textContent = c.name || "(名称未設定)";
+
+      const statusEl = document.createElement("div");
+      statusEl.className = "company-status";
+      statusEl.textContent = c.status ? `ステータス：${c.status}` : "ステータス未入力";
+
+       card.appendChild(nameEl);
+  card.appendChild(statusEl);
+  link.appendChild(card);
+
+  // これだけでOK
+  cards.appendChild(link);
+});
+
+
+    mainEl.appendChild(cards);
+  }
+
+  // ===== 詳細モード =====
+  function renderDetailMode(name){
+    const company = companies.find(c => c.name === name);
+    if (!company) {
+      alert("この企業はマイページに登録されていません。先にマイページで企業を追加してください。");
+      location.href = "research.html";
+      return;
+    }
+
+    headerSubEl.textContent = name + " の企業研究";
+
+    mainEl.innerHTML = "";
+
+    const data = researchData[name] || {
+      url:"",
+      axes: defaultAxes.map(label => ({label, value:3})),
+      memoOverview:"",
+      memoBiz:"",
+      memoFuture:"",
+      memoDiff:"",
+      memoCulture:"",
+      memoRecruit:"",
+      memoNews:"",
+      memoVoice:"",
+      memoFree:""
+    };
+
+    // 古いデータとの互換
+    data.axes = (data.axes && data.axes.length === 5)
+      ? data.axes
+      : defaultAxes.map(label => ({label, value:3}));
+    data.memoOverview = data.memoOverview || "";
+    data.memoBiz      = data.memoBiz      || "";
+    data.memoFuture   = data.memoFuture   || "";
+    data.memoDiff     = data.memoDiff     || "";
+    data.memoCulture  = data.memoCulture  || "";
+    data.memoRecruit  = data.memoRecruit  || "";
+    data.memoNews     = data.memoNews     || "";
+    data.memoVoice    = data.memoVoice    || "";
+    data.memoFree     = data.memoFree     || "";
+
+    // 保存ヘルパー
+    function save(){
+      researchData[name] = data;
+      localStorage.setItem(RESEARCH_KEY, JSON.stringify(researchData));
+    }
+
+    // --- 上部カード（会社名＋基本情報＋URL＋レーダー＋軸設定） ---
+    const topCard = document.createElement("div");
+    topCard.className = "top-card";
+
+    const labelEl = document.createElement("div");
+    labelEl.className = "company-label";
+    labelEl.textContent = "企業名";
+
+    const titleEl = document.createElement("div");
+    titleEl.className = "company-title";
+    titleEl.textContent = name;
+
+    const basicEl = document.createElement("div");
+    basicEl.className = "company-basic";
+    const industry = company.industry || "業界未入力";
+    const status = company.status || "ステータス未入力";
+    basicEl.textContent = `業界：${industry} ／ 選考状況：${status}`;
+
+    const urlLabel = document.createElement("div");
+    urlLabel.className = "company-label";
+    urlLabel.style.marginTop = "4px";
+    urlLabel.textContent = "企業HP / 採用ページURL（任意）";
+
+    const urlLink = document.createElement("a");
+    urlLink.href = data.url || "#";
+    urlLink.target = "_blank";
+    urlLink.className = "company-url";
+    urlLink.textContent = data.url || "URL 未入力";
+
+    const urlInput = document.createElement("input");
+    urlInput.className = "company-url-input";
+    urlInput.placeholder = "https:// から始まるURLを入力（任意）";
+    urlInput.value = data.url || "";
+    urlInput.addEventListener("change", ()=>{
+      data.url = urlInput.value.trim();
+      urlLink.href = data.url || "#";
+      urlLink.textContent = data.url || "URL 未入力";
+      save();
+    });
+
+    const topRow = document.createElement("div");
+    topRow.className = "top-row";
+
+    // レーダー部分
+    const radarWrap = document.createElement("div");
+    radarWrap.className = "radar-wrap";
+
+    const radarTitle = document.createElement("div");
+    radarTitle.className = "radar-title";
+    radarTitle.textContent = "総合イメージ（5角形レーダー）";
+
+    const radarSub = document.createElement("div");
+    radarSub.className = "radar-sub";
+    radarSub.textContent = "5つの観点を1〜5で評価すると、自分の中でのイメージのバランスが見やすくなります。";
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 260;
+    canvas.height = 260;
+
+    radarWrap.appendChild(radarTitle);
+    radarWrap.appendChild(radarSub);
+    radarWrap.appendChild(canvas);
+
+    // 軸設定部分
+    const axisWrap = document.createElement("div");
+    axisWrap.className = "axis-wrap";
+
+    for(let i=0;i<5;i++){
+      const row = document.createElement("div");
+      row.className = "axis-row";
+
+      const labelInput = document.createElement("input");
+      labelInput.type = "text";
+      labelInput.value = data.axes[i].label || defaultAxes[i];
+      labelInput.addEventListener("input", ()=>{
+        data.axes[i].label = labelInput.value;
+        save();
+        drawRadar();
+      });
+
+      const numInput = document.createElement("input");
+      numInput.type = "number";
+      numInput.min = "1";
+      numInput.max = "5";
+      numInput.value = data.axes[i].value || 3;
+      numInput.addEventListener("input", ()=>{
+        let v = parseInt(numInput.value,10);
+        if(isNaN(v) || v<1) v = 1;
+        if(v>5) v = 5;
+        data.axes[i].value = v;
+        numInput.value = v;
+        save();
+        drawRadar();
+      });
+
+      const span = document.createElement("span");
+      span.textContent = "1〜5";
+
+      row.appendChild(labelInput);
+      row.appendChild(numInput);
+      row.appendChild(span);
+      axisWrap.appendChild(row);
+    }
+
+    topRow.appendChild(radarWrap);
+    topRow.appendChild(axisWrap);
+
+    topCard.appendChild(labelEl);
+    topCard.appendChild(titleEl);
+    topCard.appendChild(basicEl);
+    topCard.appendChild(urlLabel);
+    topCard.appendChild(urlLink);
+    topCard.appendChild(urlInput);
+    topCard.appendChild(topRow);
+
+    // --- メモカード群 ---
+    const memoGrid = document.createElement("div");
+    memoGrid.className = "memo-grid";
+
+    function createMemoCard(title, subtext, valueKey){
+      const card = document.createElement("div");
+      card.className = "memo-card";
+
+      const t = document.createElement("div");
+      t.className = "memo-title";
+      t.textContent = title;
+
+      const s = document.createElement("div");
+      s.className = "memo-sub";
+      s.textContent = subtext;
+
+      const ta = document.createElement("textarea");
+      ta.className = "memo-textarea";
+      ta.value = data[valueKey] || "";
+      ta.addEventListener("input", ()=>{
+        data[valueKey] = ta.value;
+        save();
+      });
+
+      card.appendChild(t);
+      card.appendChild(s);
+      card.appendChild(ta);
+      return card;
+    }
+
+    memoGrid.appendChild(
+      createMemoCard("会社概要・事業内容",
+        "何をしている会社か／主な事業／売上規模など",
+        "memoOverview")
+    );
+    memoGrid.appendChild(
+      createMemoCard("ビジネスモデル・強み",
+        "どうやって稼いでいるか／マネタイズ方法／他社にない強み",
+        "memoBiz")
+    );
+    memoGrid.appendChild(
+      createMemoCard("将来性・今後の方向性",
+        "市場成長／新規事業／社長メッセージなどから考えた将来性",
+        "memoFuture")
+    );
+    memoGrid.appendChild(
+      createMemoCard("競合との違い・ポジション",
+        "競合企業との比較／シェア／立ち位置の違い",
+        "memoDiff")
+    );
+    memoGrid.appendChild(
+      createMemoCard("社風・働き方",
+        "インタビューや口コミから感じた雰囲気／働きやすさ／価値観",
+        "memoCulture")
+    );
+    memoGrid.appendChild(
+      createMemoCard("採用情報・求める人材",
+        "採用人数／求める人物像／選考フロー／配置のイメージなど",
+        "memoRecruit")
+    );
+    memoGrid.appendChild(
+      createMemoCard("最近のニュース",
+        "プレスリリース／業界ニュース／サービスのアップデートなど",
+        "memoNews")
+    );
+    memoGrid.appendChild(
+      createMemoCard("社員の声・OB訪問メモ",
+        "OB訪問で聞いたこと／実際に働いている人の本音",
+        "memoVoice")
+    );
+    memoGrid.appendChild(
+      createMemoCard("自由メモ",
+        "気になったこと／面接で話したいこと／質問したいこと など何でも",
+        "memoFree")
+    );
+
+    const saveInfo = document.createElement("div");
+    saveInfo.className = "save-info";
+    saveInfo.textContent = "※入力内容はこの端末のブラウザに自動保存されます。";
+
+    mainEl.appendChild(topCard);
+    mainEl.appendChild(memoGrid);
+    mainEl.appendChild(saveInfo);
+
+    // --- レーダーチャート描画 ---
+    function drawRadar(){
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0,0,w,h);
+
+      const cx = w/2;
+      const cy = h/2;
+      const maxR = Math.min(w,h)/2 - 20;
+      const levels = 5;
+
+      ctx.save();
+      ctx.translate(cx,cy);
+
+      // ガイド線
+      ctx.strokeStyle = "#ddd";
+      ctx.lineWidth = 1;
+      for(let l=1;l<=levels;l++){
+        const r = maxR * (l/levels);
+        ctx.beginPath();
+        for(let i=0;i<5;i++){
+          const ang = (Math.PI*2/5)*i - Math.PI/2;
+          const x = Math.cos(ang)*r;
+          const y = Math.sin(ang)*r;
+          if(i===0) ctx.moveTo(x,y);
+          else ctx.lineTo(x,y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      // 軸
+      ctx.strokeStyle = "#ccc";
+      for(let i=0;i<5;i++){
+        const ang = (Math.PI*2/5)*i - Math.PI/2;
+        const x = Math.cos(ang)*maxR;
+        const y = Math.sin(ang)*maxR;
+        ctx.beginPath();
+        ctx.moveTo(0,0);
+        ctx.lineTo(x,y);
+        ctx.stroke();
+      }
+
+      // データ多角形
+      ctx.fillStyle = "rgba(0,120,215,0.25)";
+      ctx.strokeStyle = "#0078d7";
+      ctx.lineWidth = 2;
+
+      ctx.beginPath();
+      data.axes.forEach((ax, i)=>{
+        const v = ax.value || 0;
+        const r = maxR * (v/levels);
+        const ang = (Math.PI*2/5)*i - Math.PI/2;
+        const x = Math.cos(ang)*r;
+        const y = Math.sin(ang)*r;
+        if(i===0) ctx.moveTo(x,y);
+        else ctx.lineTo(x,y);
+      });
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    drawRadar();
+    save(); // 初期状態も保存
+  }
+</script>
+</body>
+</html>

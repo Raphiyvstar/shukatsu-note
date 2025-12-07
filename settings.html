@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>就活ノート - プロフィール設定</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#ffffff">
+  <style>
+    :root{
+      --main:#0078d7;
+      --bg:#f4f5f7;
+      --card:#ffffff;
+      --text-main:#222;
+      --text-sub:#666;
+      --border:#e0e0e0;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family:"游ゴシック体","YuGothic",sans-serif;
+      background:var(--bg);
+      color:var(--text-main);
+    }
+    .app{
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      padding-bottom:60px;
+    }
+    header{
+      height:52px;
+      background:#fff;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 12px;
+    }
+    .header-left{
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .back-link{
+      font-size:20px;
+      text-decoration:none;
+      color:var(--text-main);
+      padding:4px 6px;
+      border-radius:6px;
+    }
+    .back-link:hover{
+      background:#f0f0f0;
+    }
+    .title-main{
+      font-size:16px;
+      font-weight:600;
+    }
+    .title-sub{
+      font-size:11px;
+      color:var(--text-sub);
+    }
+    .header-right{
+      font-size:11px;
+      color:#777;
+    }
+
+    main{
+      flex:1;
+      max-width:960px;
+      margin:0 auto;
+      padding:10px 12px 70px;
+    }
+
+    .section-title{
+      font-size:14px;
+      font-weight:600;
+      margin:6px 2px 4px;
+    }
+    .section-sub{
+      font-size:11px;
+      color:var(--text-sub);
+      margin:0 2px 8px;
+    }
+
+    .card{
+      background:var(--card);
+      border-radius:12px;
+      border:1px solid #e3e3e3;
+      box-shadow:0 1px 4px rgba(0,0,0,0.06);
+      padding:10px;
+      font-size:12px;
+      margin-bottom:10px;
+    }
+
+    .field{
+      margin-bottom:8px;
+    }
+    .field-label{
+      font-size:12px;
+      margin-bottom:2px;
+    }
+    .field-sub{
+      font-size:10px;
+      color:var(--text-sub);
+      margin-bottom:2px;
+    }
+    input[type="text"],
+    select,
+    textarea{
+      width:100%;
+      padding:6px 8px;
+      border-radius:8px;
+      border:1px solid #ccc;
+      font-size:12px;
+      font-family:inherit;
+      box-sizing:border-box;
+    }
+    textarea{
+      min-height:80px;
+      resize:vertical;
+    }
+
+    .save-info{
+      font-size:10px;
+      color:var(--text-sub);
+      text-align:right;
+      margin-top:4px;
+    }
+
+    .bottom-nav{
+      position:fixed;
+      left:0;
+      right:0;
+      bottom:0;
+      height:56px;
+      background:#ffffff;
+      border-top:1px solid #dcdcdc;
+      display:flex;
+      justify-content:space-around;
+      align-items:center;
+      font-size:11px;
+      z-index:15;
+    }
+    .tab-item{
+      flex:1;
+      text-align:center;
+      text-decoration:none;
+      color:#888;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:2px;
+    }
+    .tab-icon{
+      font-size:20px;
+      line-height:1;
+    }
+    .tab-item.active{
+      color:var(--main);
+      font-weight:600;
+    }
+    .tab-item.active .tab-icon{
+      transform:translateY(-1px);
+    }
+
+    @media(min-width:900px){
+      .app{
+        max-width:960px;
+        margin:0 auto;
+        border-left:1px solid #ddd;
+        border-right:1px solid #ddd;
+      }
+      .bottom-nav{
+        max-width:960px;
+        margin:0 auto;
+        left:50%;
+        transform:translateX(-50%);
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="header-left">
+      <a href="index.html" class="back-link">⟵</a>
+      <div>
+        <div class="title-main">プロフィール設定</div>
+        <div class="title-sub">自分の就活状況を登録しておくページ</div>
+      </div>
+    </div>
+    <div class="header-right" id="todayLabel"></div>
+  </header>
+
+  <main>
+    <div class="section-title">基本情報</div>
+    <div class="section-sub">名前はニックネームでもOK。データはこの端末だけに保存されます。</div>
+    <div class="card">
+      <div class="field">
+        <div class="field-label">名前 / ニックネーム</div>
+        <input type="text" id="profName" placeholder="例：たろう / Taro">
+      </div>
+      <div class="field">
+        <div class="field-label">大学名</div>
+        <input type="text" id="profUniv" placeholder="例：近畿大学">
+      </div>
+      <div class="field">
+        <div class="field-label">学部・学科</div>
+        <input type="text" id="profDept" placeholder="例：経済学部 経済学科">
+      </div>
+      <div class="field">
+        <div class="field-label">卒業年度</div>
+        <select id="profGradYear">
+          <option value="">選択してください</option>
+          <option value="25卒">25卒</option>
+          <option value="26卒">26卒</option>
+          <option value="27卒">27卒</option>
+          <option value="28卒">28卒</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="field-label">就活ステージ</div>
+        <select id="profStage">
+          <option value="">選択してください</option>
+          <option value="インターン探し中">インターン探し中</option>
+          <option value="サマーインターン参加中">サマーインターン参加中</option>
+          <option value="本選考準備中">本選考準備中</option>
+          <option value="本選考のエントリー中">本選考のエントリー中</option>
+          <option value="面接が進行中">面接が進行中</option>
+          <option value="内定承諾済み">内定承諾済み</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section-title">就活の方向性</div>
+    <div class="card">
+      <div class="field">
+        <div class="field-label">第一志望の企業（仮でもOK）</div>
+        <input type="text" id="profFirstChoice" placeholder="例：〇〇商事 / △△銀行 など">
+      </div>
+      <div class="field">
+        <div class="field-label">志望業界・職種</div>
+        <textarea id="profIndustry" placeholder="例：総合商社・専門商社、IT業界、メーカー営業、コンサルなど"></textarea>
+      </div>
+      <div class="field">
+        <div class="field-label">ひとことメモ</div>
+        <textarea id="profMemo" placeholder="今の気持ちや、就活で大事にしたい価値観などを書いておくと振り返りに役立ちます。"></textarea>
+      </div>
+      <div class="save-info">※入力内容は自動的に保存されます（この端末のみ）。</div>
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="index.html" class="tab-item">
+      <div class="tab-icon">🏠</div>
+      <div>ホーム</div>
+    </a>
+    <a href="mypage.html" class="tab-item">
+      <div class="tab-icon">🏢</div>
+      <div>マイページ</div>
+    </a>
+    <a href="senkou.html" class="tab-item">
+      <div class="tab-icon">📂</div>
+      <div>選考</div>
+    </a>
+    <a href="calendar.html" class="tab-item">
+      <div class="tab-icon">📅</div>
+      <div>予定</div>
+    </a>
+    <a href="research.html" class="tab-item">
+      <div class="tab-icon">📘</div>
+      <div>研究</div>
+    </a>
+  </nav>
+</div>
+
+<script>
+  // 今日の日付
+  (function(){
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = d.getMonth()+1;
+    const day = d.getDate();
+    const w = ["日","月","火","水","木","金","土"][d.getDay()];
+    document.getElementById("todayLabel").textContent = `${y}/${m}/${day} (${w})`;
+  })();
+
+  const STORAGE_KEY = "shukatsu_profile";
+
+  const fields = {
+    profName: "name",
+    profUniv: "univ",
+    profDept: "dept",
+    profGradYear: "gradYear",
+    profStage: "stage",
+    profFirstChoice: "firstChoice",
+    profIndustry: "industry",
+    profMemo: "memo"
+  };
+
+  const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+
+  // 初期表示
+  for (const id in fields) {
+    const key = fields[id];
+    const el = document.getElementById(id);
+    if (!el) continue;
+    if (data[key] != null) {
+      el.value = data[key];
+    }
+    el.addEventListener("input", () => {
+      data[key] = el.value;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    });
+  }
+</script>
+</body>
+</html>

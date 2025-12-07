@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>就活くん（仮） - 選考管理</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0078d7">
+
+  <style>
+    body{
+      font-family:"游ゴシック体","YuGothic",sans-serif;
+      background:#f7f7f7;
+      margin:0;
+      padding:20px 16px;
+    }
+    .container{
+      max-width:1000px;
+      margin:0 auto;
+      background:#fff;
+      border-radius:12px;
+      box-shadow:0 1px 4px rgba(0,0,0,.08);
+      padding:16px;
+    }
+    .back-link{
+      display:inline-block;
+      margin-bottom:10px;
+      font-size:13px;
+      text-decoration:none;
+      color:#0078d7;
+    }
+    .back-link:hover{ text-decoration:underline; }
+    h1{
+      margin:0 0 4px 0;
+      font-size:24px;
+    }
+    .sub{
+      margin:0 0 12px 0;
+      font-size:13px;
+      color:#555;
+    }
+
+    .layout{
+      display:flex;
+      flex-wrap:wrap;
+      gap:14px;
+    }
+    .left, .right{
+      flex:1 1 320px;
+    }
+
+    .panel{
+      border:1px solid #eee;
+      border-radius:10px;
+      padding:10px;
+      margin-bottom:10px;
+    }
+    .panel-title{
+      font-size:14px;
+      font-weight:600;
+      margin-bottom:6px;
+    }
+
+    .form-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-bottom:6px;
+      font-size:13px;
+    }
+    .form-row label{
+      flex:0 0 80px;
+      display:flex;
+      align-items:center;
+      color:#555;
+    }
+    .form-row input,
+    .form-row select,
+    .form-row textarea{
+      flex:1 1 180px;
+      padding:6px 8px;
+      font-size:13px;
+      box-sizing:border-box;
+    }
+    .form-row textarea{
+      min-height:60px;
+      resize:vertical;
+    }
+
+    .button-row{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-top:6px;
+    }
+    .button-row button{
+      border:none;
+      border-radius:8px;
+      padding:6px 12px;
+      font-size:13px;
+      cursor:pointer;
+    }
+    .btn-main{
+      background:#0078d7;
+      color:#fff;
+    }
+    .btn-main:hover{ background:#005fa3;}
+    .btn-sub{
+      background:#eceff1;
+      color:#333;
+    }
+    .btn-sub:hover{ background:#e0e0e0;}
+    .btn-danger{
+      background:#e53935;
+      color:#fff;
+    }
+    .btn-danger:hover{ background:#c62828;}
+
+    .small-note{
+      font-size:11px;
+      color:#777;
+      margin-top:4px;
+    }
+
+    .toolbar{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-bottom:8px;
+      font-size:13px;
+    }
+    .toolbar input,
+    .toolbar select{
+      padding:6px 8px;
+      font-size:13px;
+      box-sizing:border-box;
+    }
+    .toolbar input{
+      flex:1 1 200px;
+    }
+    .toolbar select{
+      flex:0 0 140px;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      table-layout:fixed;
+      font-size:12px;
+    }
+    th,td{
+      border-bottom:1px solid #eee;
+      padding:6px 4px;
+      text-align:left;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    thead{
+      background:#fafafa;
+    }
+    tr.data-row{
+      cursor:pointer;
+    }
+    tr.data-row:hover{
+      background:#f5f9ff;
+    }
+    .kind-pill{
+      display:inline-flex;
+      padding:1px 6px;
+      border-radius:999px;
+      font-size:11px;
+      font-weight:500;
+    }
+    .kind-es{ background:#e3f2fd; color:#1565c0; }
+    .kind-test{ background:#ede7f6; color:#5e35b1; }
+    .kind-interview{ background:#fff8e1; color:#f9a825; }
+    .kind-intern{ background:#e0f2f1; color:#00796b; }
+    .kind-result{ background:#e8f5e9; color:#2e7d32; }
+    .kind-other{ background:#eceff1; color:#455a64; }
+
+    .no-data{
+      font-size:12px;
+      color:#777;
+      padding:6px 4px;
+    }
+
+    @media(max-width:800px){
+      body{ padding:16px 10px; }
+      .container{ padding:12px; }
+      .layout{ flex-direction:column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="index.html" class="back-link">← ホームに戻る</a>
+    <h1>選考管理</h1>
+    <p class="sub">ES提出日・各面接日・インターン・結果連絡など、日程はここで一元管理します。</p>
+
+    <div class="layout">
+      <!-- 左：登録フォーム -->
+      <div class="left">
+        <div class="panel">
+          <div class="panel-title">イベント登録 / 編集</div>
+
+          <div class="form-row">
+            <label for="companyInput">企業名</label>
+            <input list="companyList" id="companyInput" placeholder="例）〇〇商事">
+            <datalist id="companyList"></datalist>
+          </div>
+
+          <div class="form-row">
+            <label for="dateInput">日付</label>
+            <input type="date" id="dateInput">
+          </div>
+
+          <div class="form-row">
+            <label for="timeInput">時間</label>
+            <input type="time" id="timeInput">
+          </div>
+
+          <div class="form-row">
+            <label for="kindSelect">種類</label>
+            <select id="kindSelect">
+              <option value="">選択してください</option>
+              <option value="ES提出">ES提出</option>
+              <option value="WEBテスト">WEBテスト</option>
+              <option value="説明会">説明会</option>
+              <option value="一次面接">一次面接</option>
+              <option value="二次面接">二次面接</option>
+              <option value="三次面接">三次面接</option>
+              <option value="最終面接">最終面接</option>
+              <option value="インターン">インターン</option>
+              <option value="結果連絡">結果連絡</option>
+              <option value="その他">その他</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <label for="memoInput">メモ</label>
+            <textarea id="memoInput" placeholder="例）オンライン / 服装自由 など"></textarea>
+          </div>
+
+          <div class="button-row">
+            <button id="saveButton" class="btn-main">保存（新規 or 上書き）</button>
+            <button id="clearButton" class="btn-sub">入力をクリア</button>
+            <button id="deleteButton" class="btn-danger" style="margin-left:auto;display:none;">この予定を削除</button>
+          </div>
+          <div class="small-note">
+            ※ 企業名はマイページの企業名と同じ表記で入れると、企業ページ・カレンダーと自動で連動します。<br>
+            ※ 行をクリックすると、このフォームに読み込んで編集できます。
+          </div>
+        </div>
+      </div>
+
+      <!-- 右：一覧 -->
+      <div class="right">
+        <div class="panel">
+          <div class="panel-title">予定一覧</div>
+          <div class="toolbar">
+            <input type="text" id="searchInput" placeholder="企業名・メモで検索">
+            <select id="filterCompany">
+              <option value="">企業フィルタ：すべて</option>
+            </select>
+            <select id="filterKind">
+              <option value="">種類フィルタ：すべて</option>
+              <option value="ES提出">ES提出</option>
+              <option value="WEBテスト">WEBテスト</option>
+              <option value="説明会">説明会</option>
+              <option value="一次面接">一次面接</option>
+              <option value="二次面接">二次面接</option>
+              <option value="三次面接">三次面接</option>
+              <option value="最終面接">最終面接</option>
+              <option value="インターン">インターン</option>
+              <option value="結果連絡">結果連絡</option>
+              <option value="その他">その他</option>
+            </select>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th style="width:96px;">日付</th>
+                <th style="width:64px;">時間</th>
+                <th style="width:150px;">企業名</th>
+                <th style="width:90px;">種類</th>
+                <th>メモ</th>
+              </tr>
+            </thead>
+            <tbody id="eventBody"></tbody>
+          </table>
+          <div id="noEventText" class="no-data" style="display:none;">
+            まだ予定が登録されていません。左側のフォームから追加してください。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const EVENTS_KEY   = "shukatsu_events";
+    const COMP_KEY     = "shukatsu_companies";
+
+    let events    = JSON.parse(localStorage.getItem(EVENTS_KEY) || "[]");
+    let companies = JSON.parse(localStorage.getItem(COMP_KEY)   || "[]");
+
+    const el = {
+      companyInput: document.getElementById("companyInput"),
+      companyList:  document.getElementById("companyList"),
+      dateInput:    document.getElementById("dateInput"),
+      timeInput:    document.getElementById("timeInput"),
+      kindSelect:   document.getElementById("kindSelect"),
+      memoInput:    document.getElementById("memoInput"),
+
+      saveButton:   document.getElementById("saveButton"),
+      clearButton:  document.getElementById("clearButton"),
+      deleteButton: document.getElementById("deleteButton"),
+
+      searchInput:  document.getElementById("searchInput"),
+      filterCompany:document.getElementById("filterCompany"),
+      filterKind:   document.getElementById("filterKind"),
+      eventBody:    document.getElementById("eventBody"),
+      noEventText:  document.getElementById("noEventText"),
+    };
+
+    let editingId = null; // 編集中のイベント id（新規時は null）
+
+    function saveEvents(){
+      localStorage.setItem(EVENTS_KEY, JSON.stringify(events));
+    }
+
+    // 企業候補（datalist & フィルタ）を作る
+    function buildCompanyOptions(){
+      const names = new Set();
+      companies.forEach(c => { if(c.name) names.add(c.name); });
+      events.forEach(e => { if(e.company) names.add(e.company); });
+
+      const sorted = Array.from(names).sort((a,b)=>a.localeCompare(b,"ja"));
+
+      // datalist
+      el.companyList.innerHTML = "";
+      sorted.forEach(name=>{
+        const o = document.createElement("option");
+        o.value = name;
+        el.companyList.appendChild(o);
+      });
+
+      // フィルタ用
+      el.filterCompany.innerHTML = "";
+      const optAll = document.createElement("option");
+      optAll.value="";
+      optAll.textContent="企業フィルタ：すべて";
+      el.filterCompany.appendChild(optAll);
+      sorted.forEach(name=>{
+        const o = document.createElement("option");
+        o.value = name;
+        o.textContent = name;
+        el.filterCompany.appendChild(o);
+      });
+    }
+
+    function kindClass(kind){
+      if(kind==="ES提出") return "kind-es";
+      if(kind==="WEBテスト") return "kind-test";
+      if(kind && kind.includes("面接")) return "kind-interview";
+      if(kind==="インターン") return "kind-intern";
+      if(kind==="結果連絡") return "kind-result";
+      return "kind-other";
+    }
+
+    function renderTable(){
+      el.eventBody.innerHTML = "";
+
+      if(events.length===0){
+        el.noEventText.style.display="block";
+        return;
+      }
+      el.noEventText.style.display="none";
+
+      const kw = el.searchInput.value.trim().toLowerCase();
+      const fc = el.filterCompany.value;
+      const fk = el.filterKind.value;
+
+      let list = events.slice();
+
+      list = list.filter(e=>{
+        if(fc && e.company !== fc) return false;
+        if(fk && e.kind !== fk) return false;
+        if(kw){
+          const text = ((e.company||"") + " " + (e.memo||"") + " " + (e.kind||"")).toLowerCase();
+          if(!text.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      // 日付+時間でソート
+      list.sort((a,b)=>{
+        const ak = (a.date || "") + " " + (a.time || "");
+        const bk = (b.date || "") + " " + (b.time || "");
+        return ak.localeCompare(bk);
+      });
+
+      if(list.length===0){
+        const tr=document.createElement("tr");
+        const td=document.createElement("td");
+        td.colSpan=5;
+        td.className="no-data";
+        td.textContent="フィルタ条件に一致する予定がありません。";
+        tr.appendChild(td);
+        el.eventBody.appendChild(tr);
+        return;
+      }
+
+      list.forEach(e=>{
+        const tr=document.createElement("tr");
+        tr.className="data-row";
+
+        const tdDate=document.createElement("td");
+        tdDate.textContent=e.date || "";
+        tr.appendChild(tdDate);
+
+        const tdTime=document.createElement("td");
+        tdTime.textContent=e.time || "";
+        tr.appendChild(tdTime);
+
+        const tdCompany=document.createElement("td");
+        tdCompany.textContent=e.company || "";
+        tr.appendChild(tdCompany);
+
+        const tdKind=document.createElement("td");
+        const span=document.createElement("span");
+        span.className="kind-pill "+kindClass(e.kind);
+        span.textContent=e.kind || "―";
+        tdKind.appendChild(span);
+        tr.appendChild(tdKind);
+
+        const tdMemo=document.createElement("td");
+        tdMemo.textContent=e.memo || "";
+        tr.appendChild(tdMemo);
+
+        tr.addEventListener("click",()=>{
+          loadToForm(e);
+        });
+
+        el.eventBody.appendChild(tr);
+      });
+    }
+
+    function clearForm(){
+      editingId = null;
+      el.companyInput.value = "";
+      el.dateInput.value = "";
+      el.timeInput.value = "";
+      el.kindSelect.value = "";
+      el.memoInput.value = "";
+      el.deleteButton.style.display = "none";
+      el.saveButton.textContent = "保存（新規）";
+    }
+
+    function loadToForm(e){
+      editingId = e.id;
+      el.companyInput.value = e.company || "";
+      el.dateInput.value = e.date || "";
+      el.timeInput.value = e.time || "";
+      el.kindSelect.value = e.kind || "";
+      el.memoInput.value = e.memo || "";
+      el.deleteButton.style.display = "inline-block";
+      el.saveButton.textContent = "保存（上書き）";
+    }
+
+    function init(){
+      // 旧データで id がないものに id 付与
+      let changed=false;
+      events.forEach(e=>{
+        if(e.id==null){
+          e.id = Date.now() + Math.random();
+          changed=true;
+        }
+      });
+      if(changed) saveEvents();
+
+      // 初期フォーム
+      clearForm();
+
+      // 企業候補
+      buildCompanyOptions();
+
+      // 一覧
+      renderTable();
+
+      // イベント設定
+      el.saveButton.addEventListener("click",()=>{
+        const company = el.companyInput.value.trim();
+        const date    = el.dateInput.value;
+        const time    = el.timeInput.value;
+        const kind    = el.kindSelect.value;
+        const memo    = el.memoInput.value.trim();
+
+        if(!company){
+          alert("企業名を入力してください");
+          return;
+        }
+        if(!date){
+          alert("日付を入力してください");
+          return;
+        }
+        if(!kind){
+          alert("種類を選択してください");
+          return;
+        }
+
+        if(editingId==null){
+          // 新規
+          events.push({
+            id: Date.now(),
+            company,
+            date,
+            time,
+            kind,
+            memo
+          });
+        }else{
+          // 上書き
+          const idx = events.findIndex(e=>e.id===editingId);
+          if(idx>=0){
+            events[idx].company = company;
+            events[idx].date    = date;
+            events[idx].time    = time;
+            events[idx].kind    = kind;
+            events[idx].memo    = memo;
+          }else{
+            // 念のため新規扱い
+            events.push({
+              id: Date.now(),
+              company,
+              date,
+              time,
+              kind,
+              memo
+            });
+          }
+        }
+
+        saveEvents();
+        buildCompanyOptions();
+        renderTable();
+        clearForm();
+        alert("保存しました");
+      });
+
+      el.clearButton.addEventListener("click",()=>{
+        clearForm();
+      });
+
+      el.deleteButton.addEventListener("click",()=>{
+        if(editingId==null) return;
+        if(!confirm("この予定を削除しますか？")) return;
+        events = events.filter(e=>e.id!==editingId);
+        saveEvents();
+        renderTable();
+        clearForm();
+      });
+
+      el.searchInput.addEventListener("input",renderTable);
+      el.filterCompany.addEventListener("change",renderTable);
+      el.filterKind.addEventListener("change",renderTable);
+    }
+
+    init();
+  </script>
+</body>
+</html>

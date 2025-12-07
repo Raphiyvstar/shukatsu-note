@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>就活くん（仮） - カレンダー</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0078d7">
+
+  <style>
+    body{
+      font-family:"游ゴシック体","YuGothic",sans-serif;
+      background:#f7f7f7;
+      margin:0;
+      padding:20px 16px;
+    }
+    .container{
+      max-width:960px;
+      margin:0 auto;
+      background:#fff;
+      border-radius:12px;
+      box-shadow:0 1px 4px rgba(0,0,0,.08);
+      padding:16px;
+    }
+    .back-link{
+      display:inline-block;
+      margin-bottom:10px;
+      font-size:13px;
+      text-decoration:none;
+      color:#0078d7;
+    }
+    .back-link:hover{ text-decoration:underline;}
+    h1{
+      margin:0 0 8px 0;
+      font-size:22px;
+      text-align:center;
+    }
+    .month-header{
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:10px;
+      margin-bottom:10px;
+    }
+    .month-header button{
+      border:none;
+      border-radius:8px;
+      padding:6px 10px;
+      font-size:13px;
+      cursor:pointer;
+      background:#0078d7;
+      color:#fff;
+    }
+    .month-header button:hover{ background:#005fa3;}
+    .month-title{
+      font-weight:600;
+      font-size:17px;
+    }
+
+    table.calendar{
+      width:100%;
+      border-collapse:collapse;
+      table-layout:fixed;
+      font-size:12px;
+    }
+    table.calendar th,
+    table.calendar td{
+      border:1px solid #e0e0e0;
+      vertical-align:top;
+      padding:4px;
+      height:80px;
+    }
+    table.calendar th{
+      background:#fafafa;
+      text-align:center;
+      font-weight:600;
+    }
+    .date-number{
+      font-size:11px;
+      font-weight:600;
+      margin-bottom:2px;
+    }
+    .event-item{
+      font-size:10px;
+      margin-bottom:2px;
+      padding:1px 3px;
+      border-radius:4px;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+    .event-es{      background:rgba(25,118,210,.16);}
+    .event-interview{background:rgba(249,168,37,.2);}
+    .event-result{  background:rgba(67,160,71,.2);}
+    .event-intern{  background:rgba(144,202,249,.35);}
+    .event-other{   background:rgba(158,158,158,.2);}
+
+    .side-panel{
+      margin-top:14px;
+      border-top:1px solid #eee;
+      padding-top:10px;
+      font-size:13px;
+    }
+    .side-panel h2{
+      margin:0 0 4px 0;
+      font-size:15px;
+    }
+    .side-panel ul{
+      margin:4px 0;
+      padding-left:18px;
+    }
+    .side-panel li{ margin-bottom:2px;}
+
+    .legend{
+      margin-top:10px;
+      font-size:11px;
+      color:#555;
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px 12px;
+      align-items:center;
+    }
+    .legend-item{
+      display:flex;
+      align-items:center;
+      gap:4px;
+    }
+    .legend-color{
+      width:14px;
+      height:10px;
+      border-radius:4px;
+    }
+    .legend-es{      background:rgba(25,118,210,.16);}
+    .legend-interview{background:rgba(249,168,37,.2);}
+    .legend-result{  background:rgba(67,160,71,.2);}
+    .legend-intern{  background:rgba(144,202,249,.35);}
+    .legend-other{   background:rgba(158,158,158,.2);}
+
+    @media(max-width:720px){
+      body{padding:16px 10px;}
+      table.calendar th,table.calendar td{height:70px;}
+    }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="back-link">← ホームに戻る</a>
+  <div class="container">
+    <h1>カレンダー</h1>
+
+    <div class="month-header">
+      <button id="prevMonth">&lt;</button>
+      <div id="monthTitle" class="month-title"></div>
+      <button id="nextMonth">&gt;</button>
+    </div>
+
+    <table class="calendar">
+      <thead>
+        <tr>
+          <th>日</th><th>月</th><th>火</th><th>水</th><th>木</th><th>金</th><th>土</th>
+        </tr>
+      </thead>
+      <tbody id="calendarBody"></tbody>
+    </table>
+
+    <div class="side-panel">
+      <h2 id="selectedDateTitle">日付をクリックすると詳細を表示します</h2>
+      <ul id="selectedDateList"></ul>
+
+      <div class="legend">
+        <div class="legend-item">
+          <span class="legend-color legend-es"></span> ES提出・説明会など
+        </div>
+        <div class="legend-item">
+          <span class="legend-color legend-interview"></span> 面接
+        </div>
+        <div class="legend-item">
+          <span class="legend-color legend-result"></span> 結果連絡
+        </div>
+        <div class="legend-item">
+          <span class="legend-color legend-intern"></span> インターン
+        </div>
+        <div class="legend-item">
+          <span class="legend-color legend-other"></span> その他
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const EVENTS_KEY = "shukatsu_events";
+    const COMP_KEY   = "shukatsu_companies";
+
+    let events    = JSON.parse(localStorage.getItem(EVENTS_KEY) || "[]");
+    let companies = JSON.parse(localStorage.getItem(COMP_KEY)   || "[]");
+
+    let current = new Date();
+    current.setDate(1);
+
+    const monthTitle        = document.getElementById("monthTitle");
+    const calendarBody      = document.getElementById("calendarBody");
+    const prevMonthBtn      = document.getElementById("prevMonth");
+    const nextMonthBtn      = document.getElementById("nextMonth");
+    const selectedDateTitle = document.getElementById("selectedDateTitle");
+    const selectedDateList  = document.getElementById("selectedDateList");
+
+    function formatYMD(year,month,day){
+      const m=String(month+1).padStart(2,"0");
+      const d=String(day).padStart(2,"0");
+      return `${year}-${m}-${d}`;
+    }
+
+    function kindClass(kind){
+      if(kind==="インターン") return "event-intern";
+      if(kind==="ES提出" || kind==="説明会") return "event-es";
+      if(kind && kind.includes("面接")) return "event-interview";
+      if(kind==="結果連絡") return "event-result";
+      return "event-other";
+    }
+
+    function getAllEvents(){
+      const list = events.slice();
+      companies.forEach(c=>{
+        if(c.internDate){
+          list.push({
+            company: c.name || "",
+            date:    c.internDate,
+            time:    c.internTime || "",
+            kind:    "インターン",
+            memo:    c.internNote || ""
+          });
+        }
+      });
+      return list;
+    }
+
+    function renderCalendar(){
+      const year  = current.getFullYear();
+      const month = current.getMonth();
+      monthTitle.textContent=`${year}年 ${month+1}月`;
+
+      const allEvents=getAllEvents();
+
+      calendarBody.innerHTML="";
+      const firstDay=new Date(year,month,1);
+      const startWeekday=firstDay.getDay();
+      const lastDay=new Date(year,month+1,0).getDate();
+
+      let day=1;
+      for(let r=0;r<6;r++){
+        const tr=document.createElement("tr");
+        for(let c=0;c<7;c++){
+          const td=document.createElement("td");
+          if((r===0 && c<startWeekday) || day>lastDay){
+            td.innerHTML="";
+          }else{
+            const ymd=formatYMD(year,month,day);
+            const dateDiv=document.createElement("div");
+            dateDiv.className="date-number";
+            dateDiv.textContent=day;
+            td.appendChild(dateDiv);
+
+            const dayEvents=allEvents
+              .filter(e=>e.date===ymd)
+              .sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+
+            dayEvents.forEach(e=>{
+              const div=document.createElement("div");
+              div.className="event-item "+kindClass(e.kind);
+              const timeText=e.time?`${e.time} `:"";
+              div.textContent=`${timeText}${e.company} / ${e.kind}`;
+              td.appendChild(div);
+            });
+
+            td.style.cursor="pointer";
+            td.addEventListener("click",()=>showSelectedDate(ymd,dayEvents));
+            day++;
+          }
+          tr.appendChild(td);
+        }
+        calendarBody.appendChild(tr);
+        if(day>lastDay) break;
+      }
+    }
+
+    function showSelectedDate(ymd,dayEvents){
+      if(!dayEvents || dayEvents.length===0){
+        selectedDateTitle.textContent=`${ymd} の予定はありません`;
+        selectedDateList.innerHTML="";
+        return;
+      }
+      selectedDateTitle.textContent=`${ymd} の予定`;
+      selectedDateList.innerHTML="";
+      dayEvents.forEach(e=>{
+        const li=document.createElement("li");
+        const timeText=e.time?`${e.time} `:"";
+        let text=`${timeText}${e.company} / ${e.kind}`;
+        if(e.memo) text+=`（${e.memo}）`;
+        li.textContent=text;
+        selectedDateList.appendChild(li);
+      });
+    }
+
+    prevMonthBtn.addEventListener("click",()=>{
+      current.setMonth(current.getMonth()-1);
+      renderCalendar();
+      selectedDateTitle.textContent="日付をクリックすると詳細を表示します";
+      selectedDateList.innerHTML="";
+    });
+    nextMonthBtn.addEventListener("click",()=>{
+      current.setMonth(current.getMonth()+1);
+      renderCalendar();
+      selectedDateTitle.textContent="日付をクリックすると詳細を表示します";
+      selectedDateList.innerHTML="";
+    });
+
+    renderCalendar();
+  </script>
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>就活くん（仮） - マイページ</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0078d7">
+
+  <style>
+    body {
+      font-family: "游ゴシック体", "YuGothic", sans-serif;
+      background:#f7f7f7;
+      margin:0;
+      padding:20px 16px;
+    }
+    .container {
+      max-width:900px;
+      margin:0 auto;
+      background:#fff;
+      border-radius:12px;
+      box-shadow:0 1px 4px rgba(0,0,0,.08);
+      padding:18px;
+    }
+    .back-link {
+      display:inline-block;
+      margin-bottom:10px;
+      font-size:13px;
+      text-decoration:none;
+      color:#0078d7;
+    }
+    .back-link:hover { text-decoration:underline; }
+    h1 {
+      margin:0 0 4px 0;
+      font-size:24px;
+    }
+    .sub {
+      margin:0 0 12px 0;
+      font-size:13px;
+      color:#555;
+    }
+
+    .add-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-bottom:16px;
+    }
+    .add-row input{
+      flex:1 1 200px;
+      padding:6px 8px;
+      font-size:13px;
+      border-radius:8px;
+      border:1px solid #ccc;
+      box-sizing:border-box;
+    }
+    .add-row button{
+      flex:0 0 auto;
+      padding:6px 12px;
+      border:none;
+      border-radius:8px;
+      background:#0078d7;
+      color:#fff;
+      font-size:13px;
+      cursor:pointer;
+    }
+    .add-row button:hover{
+      background:#005fa3;
+    }
+
+    .list{
+      margin-top:8px;
+    }
+    .card{
+      border:1px solid #eee;
+      border-radius:10px;
+      padding:10px;
+      margin-bottom:8px;
+      background:#fafafa;
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+    }
+    .card-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    .company-name{
+      font-size:16px;
+      font-weight:600;
+    }
+    .status-pill{
+      font-size:11px;
+      padding:2px 8px;
+      border-radius:999px;
+      background:#e3f2fd;
+      color:#1565c0;
+      white-space:nowrap;
+    }
+    .status-pill.empty{
+      background:#eceff1;
+      color:#666;
+    }
+
+    .meta{
+      font-size:12px;
+      color:#666;
+    }
+
+    .link-row{
+      margin-top:4px;
+      font-size:13px;
+    }
+    .link-row a{
+      color:#0078d7;
+      text-decoration:none;
+      margin-right:12px;
+    }
+    .link-row a:hover{
+      text-decoration:underline;
+    }
+
+    .empty{
+      font-size:13px;
+      color:#777;
+      margin-top:12px;
+    }
+
+    .delete-btn{
+      border:none;
+      background:none;
+      color:#e53935;
+      font-size:11px;
+      cursor:pointer;
+    }
+
+    @media(max-width:800px){
+      body{ padding:16px 10px; }
+      .container{ padding:14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="index.html" class="back-link">← ホームに戻る</a>
+    <h1>マイページ</h1>
+    <p class="sub">登録した企業ごとに「企業ページ」と「企業研究ページ」を開けます。</p>
+
+    <div class="add-row">
+      <input type="text" id="companyInput" placeholder="企業名を入力（例：〇〇商事株式会社）">
+      <button id="addButton">追加</button>
+    </div>
+
+    <div id="companyList" class="list"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "shukatsu_companies";
+    let companies = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+    const listEl = document.getElementById("companyList");
+    const inputEl = document.getElementById("companyInput");
+    const addBtn  = document.getElementById("addButton");
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(companies));
+    }
+
+    function renderList() {
+      listEl.innerHTML = "";
+
+      if (companies.length === 0) {
+        const p = document.createElement("p");
+        p.className = "empty";
+        p.textContent = "まだ企業が登録されていません。上の欄から企業名を追加してください。";
+        listEl.appendChild(p);
+        return;
+      }
+
+      // 名前順にソートして表示
+      const sorted = companies.slice().sort((a,b)=>{
+        return (a.name || "").localeCompare(b.name || "","ja");
+      });
+
+      sorted.forEach(c => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const top = document.createElement("div");
+        top.className = "card-top";
+
+        const name = document.createElement("div");
+        name.className = "company-name";
+        name.textContent = c.name || "(名称未設定)";
+
+        const right = document.createElement("div");
+        right.style.display = "flex";
+        right.style.alignItems = "center";
+        right.style.gap = "6px";
+
+        const status = document.createElement("div");
+        status.className = "status-pill";
+        if (c.status) {
+          status.textContent = c.status;
+        } else {
+          status.classList.add("empty");
+          status.textContent = "状況未入力";
+        }
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "delete-btn";
+        delBtn.textContent = "削除";
+        delBtn.addEventListener("click", () => {
+          if (!confirm(`${c.name} をマイページから削除しますか？（企業ページ・企業研究の内容も消えます）`)) return;
+          companies = companies.filter(x => x.name !== c.name);
+          save();
+          renderList();
+        });
+
+        right.appendChild(status);
+        right.appendChild(delBtn);
+
+        top.appendChild(name);
+        top.appendChild(right);
+        card.appendChild(top);
+
+        // 業界などの軽い情報（あれば）
+        if (c.industry || c.priority) {
+          const meta = document.createElement("div");
+          meta.className = "meta";
+          const parts = [];
+          if (c.industry) parts.push(`業界：${c.industry}`);
+          if (c.priority) parts.push(`志望度：★${c.priority}`);
+          meta.textContent = parts.join("　");
+          card.appendChild(meta);
+        }
+
+        // リンク列：企業ページ & 企業研究ページ
+        const links = document.createElement("div");
+        links.className = "link-row";
+
+        const linkCompany = document.createElement("a");
+        linkCompany.href = "company.html?name=" + encodeURIComponent(c.name);
+        linkCompany.textContent = "▶ 企業ページを開く";
+
+        const linkResearch = document.createElement("a");
+        // ★ ここを research.html に修正済み
+        linkResearch.href = "research.html?name=" + encodeURIComponent(c.name);
+        linkResearch.textContent = "📘 企業研究ページを開く";
+
+        links.appendChild(linkCompany);
+        links.appendChild(linkResearch);
+
+        card.appendChild(links);
+        listEl.appendChild(card);
+      });
+    }
+
+    addBtn.addEventListener("click", () => {
+      const name = inputEl.value.trim();
+      if (!name) {
+        alert("企業名を入力してください。");
+        return;
+      }
+      if (companies.some(c => c.name === name)) {
+        alert("その企業はすでに登録されています。");
+        return;
+      }
+      companies.push({ name });
+      save();
+      inputEl.value = "";
+      renderList();
+    });
+
+    // Enterキーでも追加
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        addBtn.click();
+      }
+    });
+
+    renderList();
+  </script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>就活くん（仮） - メモ</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0078d7">
+
+  <style>
+    body{
+      font-family:"游ゴシック体","YuGothic",sans-serif;
+      background:#f7f7f7;
+      margin:0;
+      padding:20px 16px;
+    }
+    .container{
+      max-width:800px;
+      margin:0 auto;
+      background:#fff;
+      border-radius:12px;
+      box-shadow:0 1px 4px rgba(0,0,0,.08);
+      padding:16px;
+    }
+    .back-link{
+      display:inline-block;
+      margin-bottom:10px;
+      font-size:13px;
+      text-decoration:none;
+      color:#0078d7;
+    }
+    .back-link:hover{ text-decoration:underline;}
+    h1{
+      margin:0 0 6px 0;
+      font-size:22px;
+      text-align:center;
+    }
+    .hint{
+      font-size:12px;
+      color:#666;
+      margin-bottom:10px;
+      text-align:center;
+    }
+    textarea{
+      width:100%;
+      min-height:420px;
+      box-sizing:border-box;
+      padding:10px;
+      font-size:14px;
+      line-height:1.6;
+      resize:vertical;
+      border:1px solid #ddd;
+      border-radius:8px;
+    }
+    .saved{
+      font-size:11px;
+      color:#777;
+      margin-top:4px;
+      text-align:right;
+    }
+    @media(max-width:720px){
+      body{padding:16px 10px;}
+      .container{padding:12px;}
+    }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="back-link">← ホームに戻る</a>
+  <div class="container">
+    <h1>メモ</h1>
+    <div class="hint">
+      志望動機の下書き、OB訪問のメモ、気づきなど何でも自由に書いてOKです。<br>
+      入力内容は自動的にブラウザに保存されます。
+    </div>
+    <textarea id="memoArea" placeholder="ここに自由にメモを書いてください"></textarea>
+    <div id="savedStatus" class="saved">未保存</div>
+  </div>
+
+  <script>
+    const MEMO_KEY="shukatsu_free_memo";
+    const memoArea=document.getElementById("memoArea");
+    const savedStatus=document.getElementById("savedStatus");
+
+    const saved=localStorage.getItem(MEMO_KEY);
+    if(saved!==null){
+      memoArea.value=saved;
+      savedStatus.textContent="保存済み";
+    }
+
+    let timer=null;
+    memoArea.addEventListener("input",()=>{
+      savedStatus.textContent="編集中...";
+      if(timer) clearTimeout(timer);
+      timer=setTimeout(()=>{
+        localStorage.setItem(MEMO_KEY,memoArea.value);
+        savedStatus.textContent="保存済み";
+      },500);
+    });
+  </script>
+</body>
+</html>
